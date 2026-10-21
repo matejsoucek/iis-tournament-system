@@ -1,0 +1,49 @@
+{
+    "intelephense.environment.phpVersion": "8.4.25",
+    "intelephense.files.exclude": [
+        "**/.git/**",
+        "**/.svn/**",
+        "**/.hg/**",
+        "**/CVS/**",
+        "**/.DS_Store/**",
+        "**/node_modules/**",
+        "**/bower_components/**",
+        "**/vendor/**/{Tests,tests}/**",
+        "**/.history/**",
+        "**/vendor/**/vendor/**",
+        "**/var/**",
+        "**/public/assets/**"
+    ],
+    "php.validate.enable": false,
+    "php.suggest.basic": false,
+
+    "[php]": {
+        "editor.defaultFormatter": "bmewburn.vscode-intelephense-client",
+        "editor.tabSize": 4
+    },
+    "[twig]": {
+        "editor.defaultFormatter": "mblode.twig-language-2",
+        "editor.formatOnSave": false,
+        "editor.tabSize": 4
+    },
+    "emmet.includeLanguages": {
+        "twig": "html"
+    },
+    "twig-language-2.templatePaths": ["templates"],
+
+    "search.exclude": {
+        "**/vendor": true,
+        "**/var": true,
+        "**/public/assets": true,
+        "**/assets/vendor": true
+    },
+    "files.watcherExclude": {
+        "**/var/**": true,
+        "**/vendor/**": true
+    },
+
+    "symfony-vscode.shellExecutable": "/bin/bash",
+    "symfony-vscode.shellCommand": "docker exec iis-app-1 /bin/sh -c 'cd /var/www/app && php \"$@\"' -- ",
+    "symfony-vscode.consolePath": "bin/console",
+    "symfony-vscode.showConsoleErrors": false
+}

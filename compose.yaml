@@ -1,0 +1,18 @@
+services:
+  app:
+    build: docker
+    ports: ["8080:80"]
+    volumes: [".:/var/www/app"]
+    depends_on: [db]
+
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: iis
+      MARIADB_USER: iis
+      MARIADB_PASSWORD: iis
+      MARIADB_ROOT_PASSWORD: root
+    volumes: [db:/var/lib/mysql]
+
+volumes:
+  db:

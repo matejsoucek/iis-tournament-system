@@ -1,0 +1,9 @@
+{
+    "recommendations": [
+        "bmewburn.vscode-intelephense-client",
+        "mblode.twig-language-2",
+        "redhat.vscode-yaml",
+        "editorconfig.editorconfig",
+        "ms-azuretools.vscode-docker"
+    ]
+}
