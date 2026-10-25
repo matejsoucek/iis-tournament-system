@@ -32,4 +32,25 @@ class SecurityController extends AbstractController
     {
         throw new \LogicException('Handled by the firewall.');
     }
+
+    #[Route('/register', name: 'app_register')]
+    public function register(Request $request, UserPasswordHasherInterface $hasher, EntityManagerInterface $em, Security $security): Response
+    {
+        if ($this->getUser()) {
+            return $this->redirectToRoute('app_dashboard');
+        }
+        $user = new User();
+        $form = $this->createForm(RegistrationFormType::class, $user);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $user->setPassword($hasher->hashPassword($user, $form->get('plainPassword')->getData()));
+            $em->persist($user);
+            $em->flush();
+            $this->addFlash('success', 'Registrace proběhla úspěšně. Vítejte!');
+            $security->login($user, 'form_login', 'main');
+            return $this->redirectToRoute('app_dashboard');
+        }
+        return $this->render('security/register.html.twig', ['form' => $form]);
+    }
 }
