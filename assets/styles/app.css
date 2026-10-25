@@ -1,0 +1,7 @@
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+label.required::after { content: " *"; color: var(--bs-danger); }
+
+.team-logo { width: 20px; height: 20px; object-fit: contain; vertical-align: -4px; }
+.team-logo-lg { width: 72px; height: 72px; object-fit: contain; }
