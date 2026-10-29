@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Profil{% endblock %}
+{% block body %}
+<h1 class="h3 mb-3">Můj profil <small class="text-body-secondary">{{ app.user.username }}</small></h1>
+<div class="row g-5">
+    <div class="col-md-6">
+        <h2 class="h5">Osobní údaje</h2>
+        {{ form_start(profileForm, {attr: {novalidate: 'novalidate'}}) }}
+            {{ form_widget(profileForm) }}
+            <button class="btn btn-primary">Uložit</button>
+            {{ m.required_note() }}
+        {{ form_end(profileForm) }}
+    </div>
+    <div class="col-md-6">
+        <h2 class="h5">Změna hesla</h2>
+        {{ form_start(passwordForm, {attr: {novalidate: 'novalidate'}}) }}
+            {{ form_widget(passwordForm) }}
+            <button class="btn btn-primary">Změnit heslo</button>
+        {{ form_end(passwordForm) }}
+    </div>
+</div>
+{% endblock %}
