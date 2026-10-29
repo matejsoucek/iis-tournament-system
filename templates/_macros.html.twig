@@ -1,0 +1,44 @@
+{% macro status(s) %}<span class="badge bg-{{ s.color }}-subtle text-{{ s.color }}-emphasis">{{ s.label }}</span>{% endmacro %}
+
+{% macro participant(p) %}
+    {%- if p is null -%}?
+    {%- elseif p.team -%}
+        <a href="{{ path('team_show', {id: p.team.id}) }}">{% if p.team.logoUrl %}<img src="{{ p.team.logoUrl }}" alt="" class="team-logo me-1">{% endif %}{{ p.team.name }}</a>
+    {%- else -%}
+        <a href="{{ path('player_show', {username: p.user.username}) }}">{{ p.user.name }}</a>
+    {%- endif -%}
+{% endmacro %}
+
+{% macro required_note() %}<p class="small text-body-secondary mt-2 mb-0">* povinné údaje</p>{% endmacro %}
+
+{% macro pagination(page) %}
+    {% if page.pages > 1 %}
+        {% set params = app.request.attributes.get('_route_params')|merge(app.request.query.all) %}
+        <ul class="pagination justify-content-center mt-3">
+            {% for i in 1..page.pages %}
+                <li class="page-item {{ i == page.page ? 'active' }}"><a class="page-link" href="{{ path(app.request.attributes.get('_route'), params|merge({page: i})) }}">{{ i }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endmacro %}
+
+{% macro tournament_table(list) %}
+    {% import _self as m %}
+    <table class="table table-hover">
+        <thead><tr><th>Turnaj</th><th>Disciplína</th><th>Typ</th><th>Začátek</th><th>Účastníci</th><th>Stav</th></tr></thead>
+        <tbody>
+        {% for t in list %}
+            <tr>
+                <td><a href="{{ path('tournament_show', {id: t.id}) }}">{{ t.name }}</a></td>
+                <td>{{ t.discipline }}</td>
+                <td>{{ t.type.label }}</td>
+                <td>{{ t.startAt|date }}</td>
+                <td>{{ t.takenPlaces }}/{{ t.maxParticipants }}</td>
+                <td>{{ m.status(t.status) }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="text-body-secondary">Žádné turnaje.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endmacro %}
