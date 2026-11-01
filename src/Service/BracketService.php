@@ -205,4 +205,42 @@ class BracketService
             $next->setParticipant($slot, $next->isThirdPlace() ? $m->getLoser() : $m->getWinner());
         }
     }
+
+    public function canEnterResult(TournamentMatch $m): bool
+    {
+        if ($m->getTournament()->getStatus() !== TournamentStatus::Running || $m->isBye()
+            || $m->getParticipant1() === null || $m->getParticipant2() === null) {
+            return false;
+        }
+        foreach ($this->getDependentMatches($m) as $next) {
+            if ($next->isPlayed()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public function setResult(TournamentMatch $m, int $score1, int $score2): void
+    {
+        if (!$this->canEnterResult($m)) {
+            throw new \DomainException('Výsledek tohoto zápasu nelze zadat ani změnit.');
+        }
+        if ($score1 < 0 || $score2 < 0) {
+            throw new \DomainException('Skóre nesmí být záporné.');
+        }
+        if ($score1 === $score2) {
+            throw new \DomainException('Ve vyřazovacím systému nemůže zápas skončit remízou.');
+        }
+        $m->setScore($score1, $score2);
+        $m->setWinner($score1 > $score2 ? $m->getParticipant1() : $m->getParticipant2());
+        $this->advance($m);
+
+        $tournament = $m->getTournament();
+        $final = $this->getFinal($tournament);
+        $third = $this->getThirdPlaceMatch($tournament);
+        if ($final?->isPlayed() && ($third === null || $third->isPlayed())) {
+            $tournament->setStatus(TournamentStatus::Finished);
+        }
+        $this->em->flush();
+    }
 }

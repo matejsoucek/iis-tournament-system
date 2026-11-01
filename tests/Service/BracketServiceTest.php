@@ -97,6 +97,17 @@ class BracketServiceTest extends TestCase
         $this->service->setResult($t->getMatches()->first(), 1, 1);
     }
 
+    public function testResultCannotChangeAfterNextMatchWasPlayed(): void
+    {
+        [$t] = $this->tournament(4);
+        $this->service->draw($t, [1 => 1, 2 => 2, 3 => 3, 4 => 4]);
+        $semi = $t->getMatches()->filter(fn ($m) => $m->getRound() === 1)->first();
+        $this->service->setResult($semi, 3, 0);
+        $this->assertTrue($this->service->canEnterResult($semi));
+        $this->playAll($t);
+        $this->assertFalse($this->service->canEnterResult($semi));
+    }
+
     public function testManualSeedsMustBeAPermutation(): void
     {
         [$t] = $this->tournament(3);
