@@ -71,6 +71,19 @@ class Participant
 
     public function getPlayers(): Collection { return $this->players; }
 
+    public function hasPlayer(?User $user): bool
+    {
+        if ($user === null) {
+            return false;
+        }
+        foreach ($this->players as $pp) {
+            if ($pp->getUser() === $user) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public function getName(): string
     {
         return $this->team?->getName() ?? $this->user?->getName() ?? '?';

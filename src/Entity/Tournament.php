@@ -164,9 +164,31 @@ class Tournament
 
     public function getParticipants(): Collection { return $this->participants; }
 
+    public function getApprovedParticipants(): array
+    {
+        return $this->participants->filter(fn (Participant $p) => $p->getStatus() === ParticipantStatus::Approved)->getValues();
+    }
+
+    public function getTakenPlaces(): int
+    {
+        return $this->participants->filter(fn (Participant $p) => $p->getStatus() !== ParticipantStatus::Rejected)->count();
+    }
+
+    public function isRegistrationOpen(): bool
+    {
+        return $this->status === TournamentStatus::Registration
+            && $this->registrationDeadline > new \DateTimeImmutable()
+            && $this->getTakenPlaces() < $this->maxParticipants;
+    }
+
     public function getMatches(): Collection { return $this->matches; }
 
     public function isPublic(): bool { return in_array($this->status, TournamentStatus::public(), true); }
+
+    public function isEditable(): bool
+    {
+        return in_array($this->status, [TournamentStatus::Pending, TournamentStatus::Rejected, TournamentStatus::Registration], true);
+    }
 
     public function __toString(): string { return (string) $this->name; }
 }

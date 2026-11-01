@@ -16,4 +16,13 @@ class ParticipantRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Participant::class);
     }
+
+    public function findForPlayer(Tournament $tournament, User $user): ?Participant
+    {
+        return $this->createQueryBuilder('p')
+            ->join('p.players', 'pp')
+            ->andWhere('p.tournament = :t AND pp.user = :u')
+            ->setParameter('t', $tournament)->setParameter('u', $user)
+            ->getQuery()->getOneOrNullResult();
+    }
 }
