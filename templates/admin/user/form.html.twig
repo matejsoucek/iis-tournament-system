@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}{{ user ? 'Upravit uživatele' : 'Nový uživatel' }}{% endblock %}
+{% block body %}
+<h1 class="h3 mb-3">{{ user ? 'Upravit uživatele ' ~ user.username : 'Nový uživatel' }}</h1>
+<div class="col-md-6">
+    {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-primary">{{ user ? 'Uložit' : 'Vytvořit' }}</button>
+        <a href="{{ path('admin_user_list') }}" class="btn btn-link">Zpět</a>
+        {{ m.required_note() }}
+    {{ form_end(form) }}
+</div>
+{% endblock %}

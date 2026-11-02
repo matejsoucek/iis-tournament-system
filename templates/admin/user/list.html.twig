@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Uživatelé{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Uživatelé</h1>
+    <a href="{{ path('admin_user_new') }}" class="btn btn-primary">Nový uživatel</a>
+</div>
+<form class="row g-2 mb-3">
+    <div class="col-md-6"><input type="search" name="q" value="{{ app.request.query.get('q') }}" class="form-control" placeholder="Login, jméno nebo e-mail"></div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Hledat</button></div>
+</form>
+<table class="table table-hover">
+    <thead><tr><th>Login</th><th>Jméno</th><th>E-mail</th><th>Role</th><th>Stav</th><th>Registrován</th><th></th></tr></thead>
+    <tbody>
+    {% for u in page.items %}
+        <tr class="{{ not u.active ? 'text-body-secondary' }}">
+            <td><a href="{{ path('player_show', {username: u.username}) }}">{{ u.username }}</a></td>
+            <td>{{ u.displayName ?? '–' }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.admin ? 'administrátor' : 'uživatel' }}</td>
+            <td>{{ u.active ? 'aktivní' : 'deaktivovaný' }}</td>
+            <td>{{ u.createdAt|date('j. n. Y') }}</td>
+            <td class="text-end text-nowrap">
+                <a href="{{ path('admin_user_edit', {id: u.id}) }}" class="btn btn-sm btn-outline-secondary">Upravit</a>
+                {% if u != app.user %}
+                    <form method="post" action="{{ path('admin_user_toggle', {id: u.id}) }}" class="d-inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('user' ~ u.id) }}">
+                        <button class="btn btn-sm btn-outline-secondary">{{ u.active ? 'Deaktivovat' : 'Aktivovat' }}</button>
+                    </form>
+                    <form method="post" action="{{ path('admin_user_delete', {id: u.id}) }}" class="d-inline" data-confirm="Opravdu trvale smazat uživatele {{ u.username }}?">
+                        <input type="hidden" name="_token" value="{{ csrf_token('user' ~ u.id) }}">
+                        <button class="btn btn-sm btn-outline-danger">Smazat</button>
+                    </form>
+                {% endif %}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{{ m.pagination(page) }}
+{% endblock %}
