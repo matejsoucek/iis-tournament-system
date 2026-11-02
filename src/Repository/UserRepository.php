@@ -14,4 +14,17 @@ class UserRepository extends ServiceEntityRepository
         parent::__construct($registry, User::class);
     }
 
+    public function searchQb(?string $q, bool $onlyActive = true): QueryBuilder
+    {
+        $qb = $this->createQueryBuilder('u')->orderBy('u.username', 'ASC');
+        if ($onlyActive) {
+            $qb->andWhere('u.isActive = true');
+        }
+        if ($q) {
+            $qb->andWhere('u.username LIKE :q OR u.displayName LIKE :q OR u.email LIKE :q')
+               ->setParameter('q', '%'.$q.'%');
+        }
+        return $qb;
+    }
+
 }

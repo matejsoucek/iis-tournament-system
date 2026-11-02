@@ -16,6 +16,9 @@
         </button>
         <div class="collapse navbar-collapse" id="nav">
             <ul class="navbar-nav me-auto">
+                {% if is_granted('ROLE_ADMIN') %}
+                    <li class="nav-item"><a class="nav-link {{ route starts with 'admin_user' ? 'active' }}" href="{{ path('admin_user_list') }}">Uživatelé</a></li>
+                {% endif %}
             </ul>
             <ul class="navbar-nav">
                 {% if app.user %}
