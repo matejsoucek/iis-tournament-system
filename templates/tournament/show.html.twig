@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}{{ t.name }}{% endblock %}
+{% block body %}
+{% if t.status.value == 'pending' %}
+    <div class="alert alert-warning">Turnaj čeká na schválení administrátorem, zatím ho vidí jen správce a administrátoři.</div>
+{% elseif t.status.value == 'rejected' %}
+    <div class="alert alert-danger">Turnaj byl zamítnut. Po úpravě se znovu odešle ke schválení.</div>
+{% endif %}
+
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">{{ t.name }} {{ m.status(t.status) }}</h1>
+        <div class="text-body-secondary">{{ t.discipline }}, {{ t.type.label|lower }}, {{ t.startAt|date }}</div>
+    </div>
+    {% if is_granted('TOURNAMENT_MANAGE', t) %}
+        <div class="d-flex gap-2 align-items-start">
+            <a href="{{ path('tournament_manage', {id: t.id}) }}" class="btn btn-primary">Spravovat</a>
+            {% if is_granted('TOURNAMENT_EDIT', t) %}
+                <a href="{{ path('tournament_edit', {id: t.id}) }}" class="btn btn-outline-secondary">Upravit</a>
+                <form method="post" action="{{ path('tournament_delete', {id: t.id}) }}" data-confirm="Opravdu smazat turnaj včetně přihlášek?">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete-tournament' ~ t.id) }}">
+                    <button class="btn btn-outline-danger">Smazat</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<ul class="nav nav-tabs mb-3">
+    {% for key, label in {info: 'Informace', participants: 'Účastníci'} %}
+        <li class="nav-item"><a class="nav-link {{ tab == key ? 'active' }}" href="{{ path('tournament_show', {id: t.id, tab: key}) }}">{{ label }}</a></li>
+    {% endfor %}
+</ul>
+
+{% if tab == 'info' %}
+    <div class="row g-4">
+        <div class="col-md-7">
+            {% if standings %}
+                <h2 class="h5">Konečné pořadí</h2>
+                <ol class="mb-4">
+                    {% for place, list in standings %}
+                        <li value="{{ place }}">{% for p in list %}{{ m.participant(p) }}{{ not loop.last ? ', ' }}{% endfor %}</li>
+                    {% endfor %}
+                </ol>
+            {% endif %}
+            <h2 class="h5">Popis</h2>
+            <p style="white-space: pre-line">{{ t.description ?: 'Bez popisu.' }}</p>
+        </div>
+        <div class="col-md-5">
+            <table class="table">
+                <tr><th>Disciplína</th><td>{{ t.discipline }}</td></tr>
+                <tr><th>Typ</th><td>{{ t.type.label }}{% if t.team %} ({{ t.minTeamSize }}–{{ t.maxTeamSize }} hráčů){% endif %}</td></tr>
+                <tr><th>Začátek</th><td>{{ t.startAt|date }}</td></tr>
+                <tr><th>Uzávěrka registrací</th><td>{{ t.registrationDeadline|date }}</td></tr>
+                <tr><th>Max. účastníků</th><td>{{ t.maxParticipants }}</td></tr>
+                <tr><th>Délka zápasu</th><td>{{ t.matchDuration }} min</td></tr>
+                <tr><th>Výherní cena</th><td>{{ t.prize ?? '–' }}</td></tr>
+                <tr><th>Zápas o 3. místo</th><td>{{ t.thirdPlaceMatch ? 'ano' : 'ne' }}</td></tr>
+                <tr><th>Správce</th><td><a href="{{ path('player_show', {username: t.manager.username}) }}">{{ t.manager.name }}</a></td></tr>
+            </table>
+        </div>
+    </div>
+
+{% elseif tab == 'participants' %}
+    <table class="table">
+        <thead><tr>{% if bracketData %}<th>Nasazení</th>{% endif %}<th>{{ t.team ? 'Tým' : 'Hráč' }}</th>{% if t.team %}<th>Hráči</th>{% endif %}<th>Stav</th><th>Přihlášen</th></tr></thead>
+        <tbody>
+        {% for p in t.participants|filter(p => p.status.value != 'rejected' or is_granted('TOURNAMENT_MANAGE', t)) %}
+            <tr class="{{ p.hasPlayer(app.user) ? 'table-primary' }}">
+                {% if bracketData %}<td>{{ p.seed }}</td>{% endif %}
+                <td>{{ m.participant(p) }}</td>
+                {% if t.team %}<td>{{ p.players|map(pp => pp.user.name)|join(', ') }}</td>{% endif %}
+                <td>{{ m.status(p.status) }}</td>
+                <td>{{ p.registeredAt|date }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-body-secondary">Zatím se nikdo nepřihlásil.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+{% endif %}
+{% endblock %}
