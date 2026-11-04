@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Turnaje{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Turnaje</h1>
+    {% if app.user %}<a href="{{ path('tournament_new') }}" class="btn btn-primary">Založit turnaj</a>{% endif %}
+</div>
+{% set q = app.request.query %}
+<form class="row g-2 mb-3">
+    <div class="col-md-4"><input type="search" name="q" value="{{ q.get('q') }}" class="form-control" placeholder="Název turnaje"></div>
+    <div class="col-md-2"><select name="status" class="form-select">
+        <option value="">Všechny stavy</option>
+        {% for s in statuses %}<option value="{{ s.value }}" {{ q.get('status') == s.value ? 'selected' }}>{{ s.label }}</option>{% endfor %}
+    </select></div>
+    <div class="col-md-2"><select name="type" class="form-select">
+        <option value="">Jednotlivci i týmy</option>
+        {% for t in types %}<option value="{{ t.value }}" {{ q.get('type') == t.value ? 'selected' }}>{{ t.label }}</option>{% endfor %}
+    </select></div>
+    <div class="col-md-2"><select name="discipline" class="form-select">
+        <option value="">Všechny disciplíny</option>
+        {% for d in disciplines %}<option {{ q.get('discipline') == d ? 'selected' }}>{{ d }}</option>{% endfor %}
+    </select></div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Filtrovat</button></div>
+</form>
+{{ m.tournament_table(page.items) }}
+{{ m.pagination(page) }}
+{% endblock %}

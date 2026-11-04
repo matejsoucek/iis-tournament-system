@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}{{ tournament ? 'Upravit turnaj' : 'Nový turnaj' }}{% endblock %}
+{% block body %}
+<h1 class="h3 mb-3">{{ tournament ? 'Upravit turnaj' : 'Nový turnaj' }}</h1>
+{% if not tournament %}<p class="text-body-secondary">Nový turnaj musí schválit administrátor, potom se otevře registrace.</p>{% endif %}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <div class="row">
+        <div class="col-md-8">{{ form_row(form.name) }}</div>
+        <div class="col-md-4">{{ form_row(form.discipline) }}</div>
+    </div>
+    <datalist id="disciplines">
+        {% for d in disciplines %}<option value="{{ d }}">{% endfor %}
+    </datalist>
+    {{ form_row(form.description) }}
+    <div class="row">
+        <div class="col-md-4">{{ form_row(form.type) }}</div>
+        <div class="col">{{ form_row(form.minTeamSize) }}</div>
+        <div class="col">{{ form_row(form.maxTeamSize) }}</div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">{{ form_row(form.startAt) }}</div>
+        <div class="col-md-4">{{ form_row(form.registrationDeadline) }}</div>
+        <div class="col-md-4">{{ form_row(form.maxParticipants) }}</div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">{{ form_row(form.matchDuration) }}</div>
+        <div class="col-md-8">{{ form_row(form.prize) }}</div>
+    </div>
+    {{ form_row(form.thirdPlaceMatch) }}
+    <button class="btn btn-primary">{{ tournament ? 'Uložit' : 'Založit turnaj' }}</button>
+    <a href="{{ tournament ? path('tournament_show', {id: tournament.id}) : path('tournament_list') }}" class="btn btn-link">Zpět</a>
+    {{ m.required_note() }}
+{{ form_end(form) }}
+{% endblock %}
