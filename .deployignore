@@ -1,0 +1,12 @@
+/vendor/
+/var/
+/public/assets/
+/.env.local
+/.env.local.php
+/.my.cnf
+/docker/
+/compose.yaml
+/Makefile
+/*.zip
+/zadani*
+.DS_Store
