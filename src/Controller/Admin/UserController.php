@@ -59,4 +59,40 @@ class UserController extends AbstractController
         }
         return $this->render('admin/user/form.html.twig', ['form' => $form, 'user' => $isNew ? null : $user]);
     }
+
+    #[Route('/{id}/toggle', name: 'admin_user_toggle', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function toggle(User $user, Request $request, EntityManagerInterface $em): Response
+    {
+        if (!$this->isCsrfTokenValid('user'.$user->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($user === $this->getUser()) {
+            $this->addFlash('danger', 'Vlastní účet nelze deaktivovat.');
+        } else {
+            $user->setIsActive(!$user->isActive());
+            $em->flush();
+            $this->addFlash('success', $user->getUsername().($user->isActive() ? ' byl aktivován.' : ' byl deaktivován.'));
+        }
+        return $this->redirectToRoute('admin_user_list', $request->query->all());
+    }
+
+    #[Route('/{id}/delete', name: 'admin_user_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function delete(User $user, Request $request, EntityManagerInterface $em): Response
+    {
+        if (!$this->isCsrfTokenValid('user'.$user->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($user === $this->getUser()) {
+            $this->addFlash('danger', 'Vlastní účet nelze smazat.');
+            return $this->redirectToRoute('admin_user_list');
+        }
+        try {
+            $em->remove($user);
+            $em->flush();
+            $this->addFlash('success', 'Uživatel byl smazán.');
+        } catch (ForeignKeyConstraintViolationException) {
+            $this->addFlash('danger', 'Uživatel spravuje týmy/turnaje nebo se účastnil turnaje – nelze ho smazat, můžete ho deaktivovat.');
+        }
+        return $this->redirectToRoute('admin_user_list');
+    }
 }
