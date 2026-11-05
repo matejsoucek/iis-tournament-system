@@ -41,4 +41,26 @@ class TournamentRepository extends ServiceEntityRepository
     {
         return $this->findBy(['status' => $status], ['startAt' => $order], $limit);
     }
+
+    public function findDisciplines(): array
+    {
+        return array_column($this->createQueryBuilder('t')
+            ->select('DISTINCT t.discipline')->orderBy('t.discipline')
+            ->getQuery()->getScalarResult(), 'discipline');
+    }
+
+    public function findManagedBy(User $user): array
+    {
+        return $this->findBy(['manager' => $user], ['startAt' => 'DESC']);
+    }
+
+    public function findPlayedBy(User $user): array
+    {
+        return $this->createQueryBuilder('t')
+            ->join('t.participants', 'p')->join('p.players', 'pp')
+            ->andWhere('pp.user = :u AND p.status != :rejected')
+            ->setParameter('u', $user)->setParameter('rejected', \App\Enum\ParticipantStatus::Rejected)
+            ->orderBy('t.startAt', 'DESC')
+            ->getQuery()->getResult();
+    }
 }
