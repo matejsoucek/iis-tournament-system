@@ -106,6 +106,26 @@ class Tournament
         $this->matches = new ArrayCollection();
     }
 
+    #[Assert\Callback]
+    public function validateTeamSizes(ExecutionContextInterface $context): void
+    {
+        if ($this->type === TournamentType::Team) {
+            if ($this->minTeamSize === null) {
+                $context->buildViolation('U týmového turnaje je nutné zadat minimální počet hráčů.')->atPath('minTeamSize')->addViolation();
+            }
+            if ($this->maxTeamSize === null) {
+                $context->buildViolation('U týmového turnaje je nutné zadat maximální počet hráčů.')->atPath('maxTeamSize')->addViolation();
+            }
+            if ($this->minTeamSize !== null && $this->maxTeamSize !== null && $this->minTeamSize > $this->maxTeamSize) {
+                $context->buildViolation('Maximální počet hráčů nesmí být menší než minimální.')->atPath('maxTeamSize')->addViolation();
+            }
+        }
+        if (in_array($this->status, [TournamentStatus::Pending, TournamentStatus::Registration], true)
+            && $this->startAt !== null && $this->startAt < new \DateTimeImmutable()) {
+            $context->buildViolation('Začátek turnaje musí být v budoucnosti.')->atPath('startAt')->addViolation();
+        }
+    }
+
     public function getId(): ?int { return $this->id; }
 
     public function getName(): ?string { return $this->name; }
