@@ -27,6 +27,37 @@
     {% endif %}
 </div>
 
+{% if t.status.value == 'registration' %}
+    <div class="alert alert-light border d-flex flex-wrap align-items-center gap-3">
+        <span>Registrace do {{ t.registrationDeadline|date }}, obsazeno {{ t.takenPlaces }}/{{ t.maxParticipants }}{% if t.team %}, tým {{ t.minTeamSize }}–{{ t.maxTeamSize }} hráčů{% endif %}.</span>
+        {% if myParticipant %}
+            <span>Jste přihlášeni{% if myParticipant.team %} za tým {{ myParticipant.team.name }}{% endif %} {{ m.status(myParticipant.status) }}</span>
+            {% if myParticipant.user == app.user or myParticipant.team and myParticipant.team.manager == app.user %}
+                <form method="post" action="{{ path('tournament_withdraw', {id: myParticipant.id}) }}" data-confirm="Opravdu zrušit přihlášku?">
+                    <input type="hidden" name="_token" value="{{ csrf_token('withdraw' ~ myParticipant.id) }}">
+                    <button class="btn btn-sm btn-outline-danger">Zrušit přihlášku</button>
+                </form>
+            {% endif %}
+        {% elseif not app.user %}
+            <a href="{{ path('app_login') }}">Pro registraci se přihlaste.</a>
+        {% elseif not t.registrationOpen %}
+            <span>Registrace je uzavřená.</span>
+        {% elseif t.team and myTeams is empty %}
+            <span>Tým může přihlásit jen jeho správce. <a href="{{ path('team_new') }}">Založit tým</a></span>
+        {% else %}
+            <form method="post" action="{{ path('tournament_register', {id: t.id}) }}" class="d-flex gap-2">
+                <input type="hidden" name="_token" value="{{ csrf_token('register' ~ t.id) }}">
+                {% if t.team %}
+                    <select name="team" class="form-select form-select-sm">
+                        {% for team in myTeams %}<option value="{{ team.id }}">{{ team.name }} ({{ team.members|length }} hráčů)</option>{% endfor %}
+                    </select>
+                {% endif %}
+                <button class="btn btn-sm btn-primary text-nowrap">{{ t.team ? 'Přihlásit tým' : 'Přihlásit se' }}</button>
+            </form>
+        {% endif %}
+    </div>
+{% endif %}
+
 <ul class="nav nav-tabs mb-3">
     {% for key, label in {info: 'Informace', participants: 'Účastníci', bracket: 'Pavouk'} %}
         <li class="nav-item"><a class="nav-link {{ tab == key ? 'active' }}" href="{{ path('tournament_show', {id: t.id, tab: key}) }}">{{ label }}</a></li>

@@ -104,4 +104,68 @@ class TournamentController extends AbstractController
         }
         return $this->render('tournament/form.html.twig', ['form' => $form, 'tournament' => $tournament, 'disciplines' => array_unique([...['šachy', 'šipky', 'PC hry', 'pivo'], ...$repo->findDisciplines()])]);
     }
+
+    #[Route('/{id}/delete', name: 'tournament_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(TournamentVoter::EDIT, 'tournament')]
+    public function delete(Tournament $tournament, Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('delete-tournament'.$tournament->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        try {
+            $this->service->delete($tournament);
+            $this->addFlash('success', 'Turnaj byl smazán.');
+            return $this->redirectToRoute('app_dashboard');
+        } catch (\DomainException $e) {
+            $this->addFlash('danger', $e->getMessage());
+            return $this->redirectToRoute('tournament_show', ['id' => $tournament->getId()]);
+        }
+    }
+
+    #[Route('/{id}/register', name: 'tournament_register', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('ROLE_USER')]
+    public function register(Tournament $tournament, Request $request, TeamRepository $teams): Response
+    {
+        if (!$this->isCsrfTokenValid('register'.$tournament->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        /** @var User $user */
+        $user = $this->getUser();
+        try {
+            if ($tournament->isTeam()) {
+                $team = $teams->find($request->request->getInt('team'));
+                if (!$team instanceof Team) {
+                    throw new \DomainException('Vyberte tým.');
+                }
+                $this->service->registerTeam($tournament, $team, $user);
+                $this->addFlash('success', 'Tým '.$team->getName().' byl přihlášen. Čeká na schválení správcem turnaje.');
+            } else {
+                $this->service->registerUser($tournament, $user);
+                $this->addFlash('success', 'Byli jste přihlášeni. Přihláška čeká na schválení správcem turnaje.');
+            }
+        } catch (\DomainException $e) {
+            $this->addFlash('danger', $e->getMessage());
+        }
+        return $this->redirectToRoute('tournament_show', ['id' => $tournament->getId(), 'tab' => 'participants']);
+    }
+
+    #[Route('/participants/{id}/withdraw', name: 'tournament_withdraw', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('ROLE_USER')]
+    public function withdraw(Participant $participant, Request $request): Response
+    {
+        $tournament = $participant->getTournament();
+        $user = $this->getUser();
+        $allowed = $participant->getUser() === $user || $participant->getTeam()?->getManager() === $user
+            || $this->isGranted(TournamentVoter::MANAGE, $tournament);
+        if (!$allowed || !$this->isCsrfTokenValid('withdraw'.$participant->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        try {
+            $this->service->withdraw($participant);
+            $this->addFlash('success', 'Přihláška byla zrušena.');
+        } catch (\DomainException $e) {
+            $this->addFlash('danger', $e->getMessage());
+        }
+        return $this->redirectToRoute('tournament_show', ['id' => $tournament->getId(), 'tab' => 'participants']);
+    }
 }
