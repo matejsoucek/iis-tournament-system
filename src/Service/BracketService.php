@@ -243,4 +243,54 @@ class BracketService
         }
         $this->em->flush();
     }
+
+    public function getBracket(Tournament $tournament): array
+    {
+        $rounds = $this->getRoundCount($tournament);
+        $data = [];
+        $third = null;
+        foreach ($this->getMatchesSorted($tournament) as $m) {
+            if ($m->isThirdPlace()) {
+                $third = $m;
+                continue;
+            }
+            $data[$m->getRound()][] = $m;
+        }
+        $hasByes = array_filter($data[1] ?? [], fn (TournamentMatch $m) => $m->isBye()) !== [];
+        $result = [];
+        foreach ($data as $round => $matches) {
+            $result[] = ['name' => self::roundName($round, $rounds, $hasByes), 'matches' => $matches];
+        }
+        return ['rounds' => $result, 'thirdPlace' => $third, 'hasByes' => $hasByes];
+    }
+
+    public function getMatchRoundName(TournamentMatch $m): string
+    {
+        if ($m->isThirdPlace()) {
+            return 'O 3. místo';
+        }
+        $t = $m->getTournament();
+        $hasByes = false;
+        foreach ($t->getMatches() as $x) {
+            $hasByes = $hasByes || $x->isBye();
+        }
+        return self::roundName($m->getRound(), $this->getRoundCount($t), $hasByes);
+    }
+
+    public function getStandings(Tournament $tournament): array
+    {
+        $final = $this->getFinal($tournament);
+        if ($final === null || !$final->isPlayed()) {
+            return [];
+        }
+        $standings = [1 => [$final->getWinner()], 2 => [$final->getLoser()]];
+        $third = $this->getThirdPlaceMatch($tournament);
+        if ($third?->isPlayed()) {
+            $standings[3] = [$third->getWinner()];
+        } elseif ($final->getRound() >= 2) {
+            $semis = array_filter([$this->findMatch($tournament, $final->getRound() - 1, 1), $this->findMatch($tournament, $final->getRound() - 1, 2)]);
+            $standings[3] = array_values(array_filter(array_map(fn (TournamentMatch $m) => $m->getLoser(), $semis)));
+        }
+        return array_filter($standings);
+    }
 }

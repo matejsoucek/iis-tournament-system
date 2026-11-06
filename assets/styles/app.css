@@ -5,3 +5,20 @@ label.required::after { content: " *"; color: var(--bs-danger); }
 
 .team-logo { width: 20px; height: 20px; object-fit: contain; vertical-align: -4px; }
 .team-logo-lg { width: 72px; height: 72px; object-fit: contain; }
+
+.bracket { display: flex; gap: 2rem; overflow-x: auto; padding-bottom: 1rem; }
+.bracket-round { display: flex; flex-direction: column; min-width: 180px; }
+.bracket-matches { display: flex; flex-direction: column; justify-content: space-around; flex-grow: 1; }
+.bracket-slot { flex: 1; display: flex; align-items: center; position: relative; padding: 1.1rem 0; }
+.bracket-slot > div { position: relative; width: 100%; }
+.bracket-time { position: absolute; top: 100%; left: 0; }
+.bracket-slot.bye > div { visibility: hidden; }
+
+.bracket-round:not(:last-child) .bracket-slot:not(.bye)::after {
+    content: ""; position: absolute; right: -1rem; width: 1rem; height: 50%; border-right: 1px solid var(--bs-border-color);
+}
+.bracket-round:not(:last-child) .bracket-slot:nth-child(odd)::after { top: 50%; border-top: 1px solid var(--bs-border-color); }
+.bracket-round:not(:last-child) .bracket-slot:nth-child(even)::after { bottom: 50%; border-bottom: 1px solid var(--bs-border-color); }
+.bracket-round:not(:first-child) .bracket-slot::before {
+    content: ""; position: absolute; left: -1rem; width: 1rem; top: 50%; border-top: 1px solid var(--bs-border-color);
+}

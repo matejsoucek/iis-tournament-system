@@ -103,4 +103,14 @@ class TournamentMatch
     public function setThirdPlace(bool $thirdPlace): static { $this->thirdPlace = $thirdPlace; return $this; }
 
     public function isPlayed(): bool { return $this->winner !== null && !$this->bye; }
+
+    public function isReady(): bool
+    {
+        return !$this->bye && $this->winner === null && $this->participant1 !== null && $this->participant2 !== null;
+    }
+
+    public function involves(?User $user): bool
+    {
+        return (bool) ($this->participant1?->hasPlayer($user) || $this->participant2?->hasPlayer($user));
+    }
 }

@@ -77,6 +77,18 @@ class BracketServiceTest extends TestCase
         $this->assertSame(TournamentStatus::Finished, $t->getStatus());
     }
 
+    public function testThirdPlaceMatchAndStandings(): void
+    {
+        [$t, $p] = $this->tournament(4, thirdPlace: true);
+        $this->service->draw($t, [1 => 1, 2 => 2, 3 => 3, 4 => 4]);
+        $this->playAll($t);
+
+        $standings = $this->service->getStandings($t);
+        $this->assertSame([$p[1]], $standings[1]);
+        $this->assertSame([$p[2]], $standings[2]);
+        $this->assertSame([$p[3]], $standings[3]);
+    }
+
     public function testScheduleIsSequentialWithoutByes(): void
     {
         [$t] = $this->tournament(3);

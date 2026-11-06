@@ -42,3 +42,18 @@
         </tbody>
     </table>
 {% endmacro %}
+
+{% macro bracket_match(match) %}
+    {% import _self as m %}
+    <div class="card {{ app.user and match.involves(app.user) ? 'border-primary' }}">
+        <ul class="list-group list-group-flush small">
+            {% for p in [match.participant1, match.participant2] %}
+                <li class="list-group-item d-flex justify-content-between py-1 {{ p and match.played and match.winner == p ? 'list-group-item-success fw-semibold' }}">
+                    <span class="text-truncate">{{ p ? m.participant(p) : '–' }}</span>
+                    <span>{{ loop.first ? match.score1 : match.score2 }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% if match.scheduledAt and not match.played %}<div class="bracket-time small text-body-secondary">{{ match.scheduledAt|date }}</div>{% endif %}
+{% endmacro %}

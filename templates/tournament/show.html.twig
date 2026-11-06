@@ -28,7 +28,7 @@
 </div>
 
 <ul class="nav nav-tabs mb-3">
-    {% for key, label in {info: 'Informace', participants: 'Účastníci'} %}
+    {% for key, label in {info: 'Informace', participants: 'Účastníci', bracket: 'Pavouk'} %}
         <li class="nav-item"><a class="nav-link {{ tab == key ? 'active' }}" href="{{ path('tournament_show', {id: t.id, tab: key}) }}">{{ label }}</a></li>
     {% endfor %}
 </ul>
@@ -79,6 +79,31 @@
         {% endfor %}
         </tbody>
     </table>
+
+{% elseif tab == 'bracket' %}
+    {% if bracketData %}
+        <div class="bracket">
+            {% for round in bracketData.rounds %}
+                <div class="bracket-round">
+                    <div class="text-center small text-body-secondary">{{ round.name }}</div>
+                    <div class="bracket-matches">
+                        {% for match in round.matches %}
+                            <div class="bracket-slot {{ match.bye ? 'bye' }}"><div>{{ m.bracket_match(match) }}</div></div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        {% if bracketData.thirdPlace %}
+            <div class="small text-body-secondary mt-3">Zápas o 3. místo</div>
+            <div class="position-relative mb-4" style="max-width: 200px">{{ m.bracket_match(bracketData.thirdPlace) }}</div>
+        {% endif %}
+        <p class="small text-body-secondary mt-4">
+            {%- if bracketData.hasByes %}Účastníci s volným losem postupují rovnou do dalšího kola. {% endif %}
+            {%- if app.user %}Vaše zápasy jsou orámované.{% endif %}</p>
+    {% else %}
+        <p class="text-body-secondary">Pavouk bude k dispozici po vylosování turnaje.</p>
+    {% endif %}
 
 {% endif %}
 {% endblock %}
