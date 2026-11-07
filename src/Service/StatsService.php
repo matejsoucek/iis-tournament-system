@@ -80,4 +80,16 @@ class StatsService
         $this->compute();
         return $this->teams[$team->getId()] ?? self::EMPTY;
     }
+
+    public function allUsers(): array
+    {
+        $this->compute();
+        return $this->users;
+    }
+
+    public function allTeams(): array
+    {
+        $this->compute();
+        return $this->teams;
+    }
 }

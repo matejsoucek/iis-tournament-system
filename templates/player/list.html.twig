@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Hráči{% endblock %}
+{% block body %}
+<h1 class="h3 mb-3">Hráči</h1>
+<form class="row g-2 mb-3">
+    <div class="col-md-5"><input type="search" name="q" value="{{ app.request.query.get('q') }}" class="form-control" placeholder="Jméno hráče"></div>
+    <div class="col-md-3"><select name="sort" class="form-select" aria-label="Řazení">
+        {% for key, label in {wins: 'podle výher', titles: 'podle vyhraných turnajů', matches: 'podle počtu zápasů', name: 'podle jména'} %}
+            <option value="{{ key }}" {{ sort == key ? 'selected' }}>Řadit {{ label }}</option>
+        {% endfor %}
+    </select></div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Zobrazit</button></div>
+</form>
+<table class="table table-hover">
+    <thead><tr><th>#</th><th>Hráč</th><th>Turnajů</th><th>Zápasů</th><th>Výhry</th><th>Prohry</th><th>Úspěšnost</th><th>Vyhrané turnaje</th></tr></thead>
+    <tbody>
+    {% for row in page.items %}
+        <tr class="{{ app.user == row.user ? 'table-primary' }}">
+            <td>{{ (page.page - 1) * page.perPage + loop.index }}</td>
+            <td><a href="{{ path('player_show', {username: row.user.username}) }}">{{ row.user.name }}</a></td>
+            <td>{{ row.tournaments }}</td><td>{{ row.matches }}</td><td>{{ row.wins }}</td><td>{{ row.losses }}</td>
+            <td>{{ row.matches > 0 ? (100 * row.wins / row.matches)|round ~ ' %' : '–' }}</td><td>{{ row.titles }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="8" class="text-body-secondary">Nikdo nenalezen.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{{ m.pagination(page) }}
+{% endblock %}

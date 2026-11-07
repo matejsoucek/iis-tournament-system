@@ -1,0 +1,15 @@
+{% import '_macros.html.twig' as m %}
+<h2 class="h5">Odehrané zápasy</h2>
+<table class="table">
+    {% for match in matches %}
+        <tr>
+            <td>{{ match.scheduledAt ? match.scheduledAt|date('j. n. Y') }}</td>
+            <td><a href="{{ path('tournament_show', {id: match.tournament.id, tab: 'bracket'}) }}">{{ match.tournament.name }}</a></td>
+            <td class="{{ match.winner == match.participant1 ? 'table-success fw-semibold' }}">{{ m.participant(match.participant1) }}</td>
+            <td>{{ match.score1 }}:{{ match.score2 }}</td>
+            <td class="{{ match.winner == match.participant2 ? 'table-success fw-semibold' }}">{{ m.participant(match.participant2) }}</td>
+        </tr>
+    {% else %}
+        <tr><td class="text-body-secondary">Zatím žádné.</td></tr>
+    {% endfor %}
+</table>

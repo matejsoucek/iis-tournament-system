@@ -1,0 +1,5 @@
+<p class="mb-4">
+    {% for key, label in {tournaments: 'Turnaje', matches: 'Zápasy', wins: 'Výhry', losses: 'Prohry', titles: 'Vyhrané turnaje'} %}
+        {{ label }} <strong>{{ stats[key] ?? 0 }}</strong>{{ not loop.last ? ' · ' }}
+    {% endfor %}
+</p>

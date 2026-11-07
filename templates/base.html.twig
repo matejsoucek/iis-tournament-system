@@ -17,6 +17,7 @@
         <div class="collapse navbar-collapse" id="nav">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link {{ route starts with 'tournament' ? 'active' }}" href="{{ path('tournament_list') }}">Turnaje</a></li>
+                <li class="nav-item"><a class="nav-link {{ route starts with 'player' ? 'active' }}" href="{{ path('player_list') }}">Hráči</a></li>
                 {% if is_granted('ROLE_ADMIN') %}
                     <li class="nav-item"><a class="nav-link {{ route starts with 'admin_user' ? 'active' }}" href="{{ path('admin_user_list') }}">Uživatelé</a></li>
                 {% endif %}
@@ -26,6 +27,7 @@
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">{{ app.user.name }}</a>
                         <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ path('player_show', {username: app.user.username}) }}">Veřejný profil</a></li>
                             <li><a class="dropdown-item" href="{{ path('app_profile') }}">Upravit profil</a></li>
                             <li><a class="dropdown-item" href="{{ path('tournament_new') }}">Založit turnaj</a></li>
                             <li><hr class="dropdown-divider"></li>
