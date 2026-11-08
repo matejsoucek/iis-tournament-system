@@ -99,4 +99,18 @@ class TournamentService
         $this->em->remove($p);
         $this->em->flush();
     }
+
+    public function setParticipantStatus(Participant $p, ParticipantStatus $status): void
+    {
+        $t = $p->getTournament();
+        if ($t->getStatus() !== TournamentStatus::Registration) {
+            throw new \DomainException('Přihlášky lze vyřizovat jen během registrace.');
+        }
+        if ($status === ParticipantStatus::Approved && $p->getStatus() !== ParticipantStatus::Approved
+            && count($t->getApprovedParticipants()) >= $t->getMaxParticipants()) {
+            throw new \DomainException('Kapacita turnaje je už naplněná.');
+        }
+        $p->setStatus($status);
+        $this->em->flush();
+    }
 }
