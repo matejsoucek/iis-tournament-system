@@ -39,5 +39,35 @@
         {% endfor %}
         </tbody>
     </table>
+
+    <h2 class="h5">Losování a spuštění</h2>
+    {% if approved|length < 2 %}
+        <p class="text-body-secondary">Ke spuštění jsou potřeba alespoň 2 schválení účastníci.</p>
+    {% else %}
+        <form method="post" action="{{ path('tournament_draw', {id: t.id}) }}" data-confirm="Spustit turnaj? Neschválené přihlášky budou zamítnuty a parametry už nepůjde měnit.">
+            <input type="hidden" name="_token" value="{{ csrf_token('draw' ~ t.id) }}">
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="mode" value="random" id="mode-random" checked>
+                <label class="form-check-label" for="mode-random">Automaticky – náhodné rozlosování</label>
+            </div>
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="mode" value="manual" id="mode-manual">
+                <label class="form-check-label" for="mode-manual">Ručně – určím nasazení</label>
+            </div>
+            <div id="manual-seeds" class="d-none mb-3">
+                <p class="small text-body-secondary">Nasazení 1 je nejsilnější. Volné losy dostanou nejlépe nasazení, nasazení 1 a 2 se mohou potkat až ve finále.</p>
+                {% for p in approved %}
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <select name="seed[{{ p.id }}]" class="form-select form-select-sm w-auto">
+                            {% for i in 1..approved|length %}<option {{ i == loop.parent.loop.index ? 'selected' }}>{{ i }}</option>{% endfor %}
+                        </select>
+                        {{ p.name }}
+                    </div>
+                {% endfor %}
+            </div>
+            <p class="small text-body-secondary">Harmonogram se vygeneruje od {{ t.startAt|date }} po {{ t.matchDuration }} minutách, časy půjde upravit.</p>
+            <button class="btn btn-primary">Vylosovat a spustit turnaj</button>
+        </form>
+    {% endif %}
 {% endif %}
 {% endblock %}

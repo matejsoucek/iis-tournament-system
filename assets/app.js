@@ -15,6 +15,10 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleTeam();
     }
 
+    document.querySelectorAll('input[name="mode"]').forEach((radio) => radio.addEventListener('change', () => {
+        document.getElementById('manual-seeds')?.classList.toggle('d-none', radio.value !== 'manual' || !radio.checked);
+    }));
+
     document.querySelectorAll('form[data-confirm]').forEach((form) => form.addEventListener('submit', (e) => {
         if (!confirm(form.dataset.confirm)) e.preventDefault();
     }));

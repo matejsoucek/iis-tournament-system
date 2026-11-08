@@ -63,4 +63,22 @@ class TournamentManageController extends AbstractController
         }
         return $this->redirectToRoute('tournament_manage', ['id' => $tournament->getId()]);
     }
+
+    #[Route('/tournaments/{id}/draw', name: 'tournament_draw', methods: ['POST'], requirements: ['id' => '\d+'])]
+    public function draw(Tournament $tournament, Request $request): Response
+    {
+        $this->denyAccessUnlessGranted(TournamentVoter::MANAGE, $tournament);
+        $this->checkCsrf($request, 'draw'.$tournament->getId());
+
+        $manual = $request->request->getString('mode') === 'manual';
+        $seeds = $manual ? $request->request->all('seed') : null;
+        try {
+            $this->bracket->draw($tournament, $seeds);
+            $this->addFlash('success', 'Turnaj byl vylosován a spuštěn.');
+            return $this->redirectToRoute('tournament_show', ['id' => $tournament->getId(), 'tab' => 'bracket']);
+        } catch (\DomainException $e) {
+            $this->addFlash('danger', $e->getMessage());
+            return $this->redirectToRoute('tournament_manage', ['id' => $tournament->getId()]);
+        }
+    }
 }
