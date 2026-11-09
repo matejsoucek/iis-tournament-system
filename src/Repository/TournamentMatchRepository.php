@@ -43,4 +43,26 @@ class TournamentMatchRepository extends ServiceEntityRepository
             ->orderBy('m.scheduledAt', 'DESC')->setMaxResults($limit)
             ->getQuery()->getResult();
     }
+
+    public function findPlayedForTeam(\App\Entity\Team $team, int $limit = 20): array
+    {
+        return $this->createQueryBuilder('m')
+            ->join('m.tournament', 't')->addSelect('t')
+            ->leftJoin('m.participant1', 'p1')->leftJoin('m.participant2', 'p2')
+            ->andWhere('p1.team = :team OR p2.team = :team')
+            ->andWhere('m.winner IS NOT NULL AND m.bye = false')
+            ->setParameter('team', $team)
+            ->orderBy('m.scheduledAt', 'DESC')->setMaxResults($limit)
+            ->getQuery()->getResult();
+    }
+
+    public function countWaitingForResult(User $user): int
+    {
+        return (int) $this->createQueryBuilder('m')
+            ->select('COUNT(m.id)')->join('m.tournament', 't')
+            ->andWhere('t.manager = :u AND t.status = :running AND m.winner IS NULL')
+            ->andWhere('m.participant1 IS NOT NULL AND m.participant2 IS NOT NULL')
+            ->setParameter('u', $user)->setParameter('running', TournamentStatus::Running)
+            ->getQuery()->getSingleScalarResult();
+    }
 }
