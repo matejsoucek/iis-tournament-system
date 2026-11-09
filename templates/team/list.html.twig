@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Týmy{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Týmy</h1>
+    {% if app.user %}<a href="{{ path('team_new') }}" class="btn btn-primary">Založit tým</a>{% endif %}
+</div>
+<form class="row g-2 mb-3">
+    <div class="col-md-6"><input type="search" name="q" value="{{ app.request.query.get('q') }}" class="form-control" placeholder="Název týmu"></div>
+    <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Hledat</button></div>
+</form>
+<table class="table table-hover">
+    <thead><tr><th>Tým</th><th>Členů</th><th>Turnajů</th><th>Zápasů</th><th>Výhry</th><th>Prohry</th><th>Vyhrané turnaje</th></tr></thead>
+    <tbody>
+    {% for row in page.items %}
+        <tr>
+            <td><a href="{{ path('team_show', {id: row.team.id}) }}">{% if row.team.logoUrl %}<img src="{{ row.team.logoUrl }}" alt="" class="team-logo me-1">{% endif %}{{ row.team.name }}</a></td>
+            <td>{{ row.team.members|length }}</td><td>{{ row.tournaments }}</td><td>{{ row.matches }}</td>
+            <td>{{ row.wins }}</td><td>{{ row.losses }}</td><td>{{ row.titles }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="7" class="text-body-secondary">Žádné týmy.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{{ m.pagination(page) }}
+{% endblock %}

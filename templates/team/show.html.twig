@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}{{ team.name }}{% endblock %}
+{% block body %}
+<div class="d-flex align-items-center gap-3 mb-3">
+    {% if team.logoUrl %}<img src="{{ team.logoUrl }}" alt="Logo" class="team-logo-lg">{% endif %}
+    <div class="flex-grow-1">
+        <h1 class="h3 mb-1">{{ team.name }}</h1>
+        <div class="text-body-secondary">správce <a href="{{ path('player_show', {username: team.manager.username}) }}">{{ team.manager.name }}</a>, založen {{ team.createdAt|date('j. n. Y') }}</div>
+    </div>
+    {% if is_granted('TEAM_EDIT', team) %}<a href="{{ path('team_edit', {id: team.id}) }}" class="btn btn-outline-secondary">Spravovat tým</a>{% endif %}
+</div>
+
+{% include 'player/_stats.html.twig' %}
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <h2 class="h5">Členové</h2>
+        <ul class="list-group mb-4">
+            {% for u in team.members %}
+                <li class="list-group-item"><a href="{{ path('player_show', {username: u.username}) }}">{{ u.name }}</a>{% if u == team.manager %} <span class="text-body-secondary">(správce)</span>{% endif %}</li>
+            {% endfor %}
+        </ul>
+        <h2 class="h5">Turnaje</h2>
+        <ul class="list-group">
+            {% for p in participations|filter(p => p.tournament.public) %}
+                <li class="list-group-item"><a href="{{ path('tournament_show', {id: p.tournament.id}) }}">{{ p.tournament.name }}</a> {{ m.status(p.tournament.status) }}</li>
+            {% else %}
+                <li class="list-group-item text-body-secondary">Zatím žádné.</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="col-md-8">{% include 'player/_matches.html.twig' %}</div>
+</div>
+{% endblock %}
