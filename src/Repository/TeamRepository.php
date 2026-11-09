@@ -15,6 +15,15 @@ class TeamRepository extends ServiceEntityRepository
         parent::__construct($registry, Team::class);
     }
 
+    public function searchQb(?string $q): QueryBuilder
+    {
+        $qb = $this->createQueryBuilder('t')->orderBy('t.name', 'ASC');
+        if ($q) {
+            $qb->andWhere('t.name LIKE :q')->setParameter('q', '%'.$q.'%');
+        }
+        return $qb;
+    }
+
     public function findManagedBy(User $user): array
     {
         return $this->findBy(['manager' => $user], ['name' => 'ASC']);

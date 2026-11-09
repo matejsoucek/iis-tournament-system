@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}{{ team ? 'Správa týmu' : 'Nový tým' }}{% endblock %}
+{% block body %}
+<h1 class="h3 mb-3">{{ team ? 'Správa týmu ' ~ team.name : 'Nový tým' }}</h1>
+<div class="row g-5">
+    <div class="col-md-6">
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+            {{ form_row(form.name) }}
+            {{ form_row(form.logoUrl) }}
+            <div>
+                <button class="btn btn-primary">{{ team ? 'Uložit' : 'Založit tým' }}</button>
+                {% if team %}<a href="{{ path('team_show', {id: team.id}) }}" class="btn btn-link">Profil týmu</a>{% endif %}
+            </div>
+            {{ m.required_note() }}
+        {{ form_end(form) }}
+        {% if not team %}<p class="small text-body-secondary mt-3">Stanete se správcem a prvním členem týmu, další členy přidáte po založení.</p>{% endif %}
+    </div>
+
+    {% if team %}
+        <div class="col-md-6">
+            <h2 class="h5">Členové</h2>
+            <form method="post" action="{{ path('team_member_add', {id: team.id}) }}" class="d-flex gap-2 mb-3">
+                <input type="hidden" name="_token" value="{{ csrf_token('team-member' ~ team.id) }}">
+                <div class="flex-grow-1"><select name="user" data-autocomplete-url="{{ path('api_users') }}" placeholder="Začněte psát jméno" aria-label="Uživatel"></select></div>
+                <button class="btn btn-outline-primary">Přidat</button>
+            </form>
+            <ul class="list-group">
+                {% for u in team.members %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ u.name }} <span class="text-body-secondary">{{ u == team.manager ? '(správce)' : u.username }}</span></span>
+                        {% if u != team.manager %}
+                            <form method="post" action="{{ path('team_member_remove', {id: team.id, user: u.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('team-member' ~ team.id) }}">
+                                <button class="btn btn-sm btn-outline-danger">Odebrat</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+            <p class="small text-body-secondary mt-2">Změny se neprojeví v turnajích, kam už je tým přihlášený – soupiska se ukládá při přihlášení.</p>
+
+            <form method="post" action="{{ path('team_delete', {id: team.id}) }}" data-confirm="Opravdu smazat tým?" class="mt-4">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete-team' ~ team.id) }}">
+                <button class="btn btn-sm btn-outline-danger">Smazat tým</button>
+                <span class="small text-body-secondary ms-2">Jen pokud se tým nikdy neúčastnil turnaje.</span>
+            </form>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
