@@ -37,7 +37,7 @@ class TeamController extends AbstractController
         return $this->render('team/list.html.twig', ['page' => Page::fromArray($rows, $request->query->getInt('page', 1))]);
     }
 
-    #[Route('/{id}', name: 'team_show')]
+    #[Route('/{id}', name: 'team_show', requirements: ['id' => '\d+'])]
     public function show(Team $team, StatsService $stats, ParticipantRepository $participants, TournamentMatchRepository $matches): Response
     {
         return $this->render('team/show.html.twig', [
