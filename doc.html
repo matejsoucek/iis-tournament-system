@@ -1,0 +1,105 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html>
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+    <title>Projekt IIS</title>
+    <style type="text/css">
+    	table { border-collapse: collapse; }
+    	td, th { border: 1px solid black; padding: 0.3em 0.5em; text-align: left; }
+    	dt { font-weight: bold; margin-top: 0.5em; }
+    	code { background: #f3f3f3; }
+    </style>
+</head>
+<body>
+
+<h1>Turnaje studentského klubu (vyřazovací systém &bdquo;pavouk&ldquo;)</h1>
+
+<dl>
+	<dt>Autoři</dt>
+	<dd>Oleksandr Bondar
+	    <a href="mailto:xbondao00@stud.fit.vutbr.cz">xbondao00@stud.fit.vutbr.cz</a> -
+		TODO popis činnosti v týmu
+	</dd>
+	<dd>Mykola Bondar
+	    <a href="mailto:xbondam00@stud.fit.vutbr.cz">xbondam00@stud.fit.vutbr.cz</a> -
+		TODO popis činnosti v týmu
+	</dd>
+	<dd>Matěj Souček
+	    <a href="mailto:xsoucem00@stud.fit.vutbr.cz">xsoucem00@stud.fit.vutbr.cz</a> -
+		TODO popis činnosti v týmu
+	</dd>
+	<dt>URL aplikace</dt>
+	<dd><a href="http://www.stud.fit.vutbr.cz/~xbondao00/IIS">http://www.stud.fit.vutbr.cz/~xbondao00/IIS</a></dd>
+</dl>
+
+<h2>Uživatelé systému pro testování</h2>
+<p>TODO</p>
+
+<p>(Diagram případů užití není nutné vkládat, pokud IS implementuje role a případy užití definované zadáním.)</p>
+
+<h3>Video</h3>
+
+<p>TODO odkaz na video (VUT Google Drive).</p>
+
+<h2>Implementace</h2>
+<p>Aplikace je postavena na frameworku Symfony 7.4 (architektura MVC). Doménová logika je ve službách
+(<code>src/Service</code>), oprávnění řeší Symfony Security s votery (<code>src/Security/Voter</code>), data se ukládají
+přes Doctrine ORM (<code>src/Entity</code>, <code>src/Repository</code>), formuláře jsou v <code>src/Form</code>
+a šablony Twig v <code>templates/</code>. Uživatelské rozhraní používá Bootstrap 5, našeptávač uživatelů Tom Select.</p>
+
+<table>
+<tr><th>Případ užití</th><th>Role</th><th>Implementace (kontroler::akce &rarr; šablona)</th></tr>
+<tr><td>Přihlášení, odhlášení, registrace</td><td>všichni</td><td><code>SecurityController</code> &rarr; <code>security/*</code>; automatické odhlášení po 30 min nečinnosti <code>EventSubscriber/InactivityLogoutSubscriber</code>; blokace deaktivovaných účtů <code>Security/UserChecker</code></td></tr>
+</table>
+
+<h4>Pavouk</h4>
+<p>Velikost pavouka je nejbližší vyšší mocnina dvou, chybějící místa jsou volné losy, které dostanou nejlépe nasazení
+účastníci a postupují rovnou do 2. kola (první kolo je pak &bdquo;předkolo&ldquo;). Standardní pořadí nasazení zaručuje,
+že se nasazení 1 a 2 mohou potkat nejdříve ve finále. Remíza není povolena. Výsledek lze opravit, dokud se neodehrál
+navazující zápas. Volitelně se hraje zápas o 3. místo. Harmonogram se generuje od začátku turnaje po délce zápasu.</p>
+
+<h3>Databáze</h3>
+
+<p>TODO obrázek ER schématu (<code>docs/db-schema.png</code>).</p>
+<p>Konzistenci dat kromě aplikace hlídá i databáze: cizí klíče, unikátní indexy (hráč nejvýše jednou v turnaji
+&ndash; <code>participant_player(tournament_id, user_id)</code>, tým/hráč jednou v turnaji) a CHECK omezení
+(přihláška je buď hráče, nebo týmu; skóre nezáporné a bez remízy; uzávěrka registrací před začátkem turnaje).</p>
+
+<h2>Instalace</h2>
+
+<h4>Softwarové požadavky</h4>
+<ul>
+<li>PHP 8.4 (rozšíření pdo_mysql, mbstring, ctype, xml; intl není potřeba), Composer 2</li>
+<li>MySQL 8 / MariaDB 10.6+ (testováno na MariaDB 11.8)</li>
+<li>Apache s mod_rewrite (soubor <code>public/.htaccess</code>)</li>
+<li>Knihovny (instaluje Composer / importmap, nejsou součástí archivu): Symfony 7.4.23, Doctrine ORM 3.8.0, Doctrine Migrations, Twig 3.30,
+    Bootstrap 5.3.9, Tom Select 2.7.0</li>
+</ul>
+
+<h4>Lokálně (Docker)</h4>
+<ol>
+<li><code>make up</code> &ndash; spustí PHP 8.4 + Apache a MariaDB 11.8, nainstaluje závislosti</li>
+<li><code>make db</code> &ndash; vytvoří schéma (migrace) a naplní ukázková data</li>
+<li>aplikace běží na <code>http://localhost:8080/~xbondao00/IIS/</code></li>
+</ol>
+
+<h4>Server eva</h4>
+<ol>
+<li>Jednorázově vytvořit <code>~/iis-app/.env.local</code> (práva 600):<br/>
+<code>APP_ENV=prod</code>, <code>APP_SECRET=&lt;náhodný řetězec&gt;</code>,
+<code>DATABASE_URL="mysql://LOGIN:HESLO@localhost/LOGIN?unix_socket=/var/run/mysql/mysql.sock&amp;serverVersion=11.8.9-MariaDB&amp;charset=utf8mb4"</code><br/>
+a <code>~/.my.cnf</code> (práva 600) s přístupem do databáze pro klienta <code>mariadb</code>.</li>
+<li><code>make deploy</code> &ndash; rsync kódu do <code>~/iis-app</code> (mimo webový adresář), <code>composer install --no-dev</code>, migrace,
+    sestavení assetů a zkopírování adresáře <code>public/</code> do <code>~/WWW/IIS</code>.
+    <code>.htaccess</code> přepíná na evě PHP 8.4 (<code>AddHandler application/x-httpd-php84</code>).</li>
+<li><code>make deploy-db</code> &ndash; import <code>sql/init.sql</code> (schéma + ukázková data).</li>
+</ol>
+<p>Bez Makefile: schéma a data lze vytvořit skriptem <code>sql/init.sql</code> (<code>mariadb DB &lt; sql/init.sql</code>), nebo příkazem
+<code>php bin/console doctrine:migrations:migrate</code> (pouze schéma).</p>
+
+<h2>Známé problémy</h2>
+<p>Nejsou známy žádné neimplementované body zadání.</p>
+
+</body>
+</html>
