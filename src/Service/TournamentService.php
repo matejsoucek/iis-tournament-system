@@ -19,6 +19,31 @@ class TournamentService
     ) {
     }
 
+    public function approve(Tournament $t, User $admin): void
+    {
+        if ($t->getStatus() !== TournamentStatus::Pending) {
+            throw new \DomainException('Schválit lze jen turnaj čekající na schválení.');
+        }
+        $t->setStatus(TournamentStatus::Registration)->setApprovedBy($admin);
+        $this->em->flush();
+    }
+
+    public function reject(Tournament $t): void
+    {
+        if ($t->getStatus() !== TournamentStatus::Pending) {
+            throw new \DomainException('Zamítnout lze jen turnaj čekající na schválení.');
+        }
+        $t->setStatus(TournamentStatus::Rejected);
+        $this->em->flush();
+    }
+
+    public function resubmit(Tournament $t): void
+    {
+        if ($t->getStatus() === TournamentStatus::Rejected) {
+            $t->setStatus(TournamentStatus::Pending);
+        }
+    }
+
     public function delete(Tournament $t): void
     {
         if (!$t->isEditable()) {

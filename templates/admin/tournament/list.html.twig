@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+{% block title %}Schvalování turnajů{% endblock %}
+{% block body %}
+<h1 class="h3 mb-3">Turnaje ke schválení</h1>
+<table class="table">
+    <thead><tr><th>Turnaj</th><th>Parametry</th><th>Založil</th><th></th></tr></thead>
+    <tbody>
+    {% for t in pending %}
+        <tr>
+            <td><a href="{{ path('tournament_show', {id: t.id}) }}">{{ t.name }}</a><div class="small text-body-secondary">{{ t.discipline }}</div></td>
+            <td class="small">{{ t.type.label }}{% if t.team %} ({{ t.minTeamSize }}–{{ t.maxTeamSize }} hráčů){% endif %}, max. {{ t.maxParticipants }}<br>
+                začátek {{ t.startAt|date }}, uzávěrka {{ t.registrationDeadline|date }}</td>
+            <td><a href="{{ path('player_show', {username: t.manager.username}) }}">{{ t.manager.name }}</a><div class="small text-body-secondary">{{ t.createdAt|date }}</div></td>
+            <td class="text-end text-nowrap">
+                <form method="post" action="{{ path('admin_tournament_decide', {id: t.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('decide' ~ t.id) }}">
+                    <button name="decision" value="approve" class="btn btn-sm btn-success">Schválit</button>
+                    <button name="decision" value="reject" class="btn btn-sm btn-outline-danger">Zamítnout</button>
+                </form>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="4" class="text-body-secondary">Žádný turnaj nečeká na schválení.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% if rejected %}
+    <h2 class="h5 mt-4">Nedávno zamítnuté</h2>
+    <ul>
+        {% for t in rejected %}<li><a href="{{ path('tournament_show', {id: t.id}) }}">{{ t.name }}</a> ({{ t.manager.name }})</li>{% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}
