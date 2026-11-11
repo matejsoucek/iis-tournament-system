@@ -79,4 +79,41 @@ class TeamController extends AbstractController
         }
         return $this->render('team/form.html.twig', ['form' => $form, 'team' => $team]);
     }
+
+    #[Route('/{id}/members', name: 'team_member_add', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(TeamVoter::EDIT, 'team')]
+    public function addMember(Team $team, Request $request, UserRepository $users, EntityManagerInterface $em): Response
+    {
+        if (!$this->isCsrfTokenValid('team-member'.$team->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        $user = $users->find($request->request->getInt('user'));
+        if (!$user || !$user->isActive()) {
+            $this->addFlash('danger', 'Vyberte uživatele ze seznamu.');
+        } elseif ($team->hasMember($user)) {
+            $this->addFlash('warning', $user->getName().' už je členem týmu.');
+        } else {
+            $team->addMember($user);
+            $em->flush();
+            $this->addFlash('success', $user->getName().' byl(a) přidán(a) do týmu.');
+        }
+        return $this->redirectToRoute('team_edit', ['id' => $team->getId()]);
+    }
+
+    #[Route('/{id}/members/{user}/remove', name: 'team_member_remove', methods: ['POST'], requirements: ['id' => '\d+', 'user' => '\d+'])]
+    #[IsGranted(TeamVoter::EDIT, 'team')]
+    public function removeMember(Team $team, User $user, Request $request, EntityManagerInterface $em): Response
+    {
+        if (!$this->isCsrfTokenValid('team-member'.$team->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($user === $team->getManager()) {
+            $this->addFlash('danger', 'Správce týmu nelze z týmu odebrat.');
+        } else {
+            $team->removeMember($user);
+            $em->flush();
+            $this->addFlash('success', $user->getName().' byl(a) odebrán(a) z týmu.');
+        }
+        return $this->redirectToRoute('team_edit', ['id' => $team->getId()]);
+    }
 }

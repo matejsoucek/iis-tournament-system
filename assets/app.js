@@ -1,8 +1,24 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
+import 'tom-select/dist/css/tom-select.bootstrap5.min.css';
 import './styles/app.css';
 import 'bootstrap';
+import TomSelect from 'tom-select';
 
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('select[data-autocomplete-url]').forEach((el) => {
+        new TomSelect(el, {
+            valueField: 'value',
+            labelField: 'text',
+            searchField: 'text',
+            loadThrottle: 250,
+            load(query, callback) {
+                fetch(el.dataset.autocompleteUrl + '?q=' + encodeURIComponent(query))
+                    .then((r) => r.json()).then(callback).catch(() => callback());
+            },
+            render: { no_results: () => '<div class="no-results">Nikdo nenalezen</div>' },
+        });
+    });
+
     const typeInputs = document.querySelectorAll('input[name="tournament_form[type]"]');
     const teamOnly = document.querySelectorAll('[data-team-only]');
     const toggleTeam = () => {

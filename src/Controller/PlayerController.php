@@ -61,4 +61,15 @@ class PlayerController extends AbstractController
             'tournaments' => array_filter($tournaments->findPlayedBy($user), fn ($t) => $t->isPublic()),
         ]);
     }
+
+    #[Route('/api/users', name: 'api_users')]
+    #[IsGranted('ROLE_USER')]
+    public function autocomplete(Request $request, UserRepository $users): JsonResponse
+    {
+        $result = [];
+        foreach ($users->searchQb($request->query->getString('q'))->setMaxResults(10)->getQuery()->getResult() as $user) {
+            $result[] = ['value' => $user->getId(), 'text' => $user->getName().' ('.$user->getUsername().')'];
+        }
+        return $this->json($result);
+    }
 }

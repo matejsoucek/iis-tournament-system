@@ -23,7 +23,24 @@ return [
         'version' => '5.3.9',
         'type' => 'css',
     ],
+    'tom-select' => [
+        'version' => '2.7.0',
+    ],
+    'tom-select/dist/css/tom-select.bootstrap5.min.css' => [
+        'version' => '2.7.0',
+        'type' => 'css',
+    ],
     '@popperjs/core' => [
         'version' => '2.11.8',
+    ],
+    '@orchidjs/sifter' => [
+        'version' => '1.1.0',
+    ],
+    '@orchidjs/unicode-variants' => [
+        'version' => '1.2.2',
+    ],
+    'tom-select/dist/css/tom-select.default.min.css' => [
+        'version' => '2.7.0',
+        'type' => 'css',
     ],
 ];
