@@ -59,7 +59,7 @@
 {% endif %}
 
 <ul class="nav nav-tabs mb-3">
-    {% for key, label in {info: 'Informace', participants: 'Účastníci', bracket: 'Pavouk'} %}
+    {% for key, label in {info: 'Informace', participants: 'Účastníci', bracket: 'Pavouk', schedule: 'Harmonogram'} %}
         <li class="nav-item"><a class="nav-link {{ tab == key ? 'active' }}" href="{{ path('tournament_show', {id: t.id, tab: key}) }}">{{ label }}</a></li>
     {% endfor %}
 </ul>
@@ -136,5 +136,21 @@
         <p class="text-body-secondary">Pavouk bude k dispozici po vylosování turnaje.</p>
     {% endif %}
 
+{% elseif tab == 'schedule' %}
+    <table class="table">
+        <thead><tr><th>Čas</th><th>Kolo</th><th>Zápas</th><th>Výsledek</th></tr></thead>
+        <tbody>
+        {% for match in schedule %}
+            <tr class="{{ match.involves(app.user) ? 'table-primary' }}">
+                <td>{{ match.scheduledAt ? match.scheduledAt|date }}</td>
+                <td>{{ bracket.matchRoundName(match) }}</td>
+                <td>{{ m.participant(match.participant1) }} – {{ m.participant(match.participant2) }}</td>
+                <td>{{ match.played ? match.score1 ~ ':' ~ match.score2 : '–' }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-body-secondary">Harmonogram vznikne po vylosování turnaje.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
 {% endif %}
 {% endblock %}

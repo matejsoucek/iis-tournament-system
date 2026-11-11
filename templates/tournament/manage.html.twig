@@ -70,4 +70,45 @@
         </form>
     {% endif %}
 {% endif %}
+
+{% if t.status.value in ['running', 'finished'] %}
+    <h2 class="h5">Zápasy</h2>
+    {% if t.status.value == 'finished' %}<p class="text-body-secondary">Turnaj je ukončen, výsledky už nelze měnit.</p>{% endif %}
+    <table class="table align-middle">
+        <thead><tr><th>Kolo</th><th>Čas</th><th>Zápas</th><th>Výsledek</th><th></th></tr></thead>
+        <tbody>
+        {% for match in matches %}
+            {% set running = t.status.value == 'running' %}
+            {% set form = 'match-' ~ match.id %}
+            <tr id="{{ form }}" class="{{ match.ready ? 'table-warning' }}">
+                <td>{{ bracket.matchRoundName(match) }}</td>
+                <td>
+                    {% if running %}
+                        <input type="datetime-local" name="scheduledAt" form="{{ form }}-f" class="form-control form-control-sm" value="{{ match.scheduledAt ? match.scheduledAt|date('Y-m-d\\TH:i') }}" aria-label="Čas zápasu">
+                    {% else %}{{ match.scheduledAt|date }}{% endif %}
+                </td>
+                <td>{{ m.participant(match.participant1) }} – {{ m.participant(match.participant2) }}</td>
+                <td>
+                    {% if running and bracket.canEnterResult(match) %}
+                        <div class="d-flex align-items-center gap-1" style="max-width: 9rem">
+                            <input type="number" name="score1" form="{{ form }}-f" min="0" class="form-control form-control-sm" value="{{ match.score1 }}" aria-label="Body prvního">:
+                            <input type="number" name="score2" form="{{ form }}-f" min="0" class="form-control form-control-sm" value="{{ match.score2 }}" aria-label="Body druhého">
+                        </div>
+                    {% elseif match.played %}{{ match.score1 }}:{{ match.score2 }}
+                    {% else %}<span class="text-body-secondary">čeká na soupeře</span>{% endif %}
+                </td>
+                <td class="text-end">
+                    {% if running %}
+                        <form method="post" action="{{ path('match_update', {id: match.id}) }}" id="{{ form }}-f">
+                            <input type="hidden" name="_token" value="{{ csrf_token('match' ~ match.id) }}">
+                            <button class="btn btn-sm btn-primary">Uložit</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% if t.status.value == 'running' %}<p class="small text-body-secondary">Žlutě jsou zápasy čekající na výsledek. Výsledek lze opravit, dokud se nehrál navazující zápas. Remíza není povolena.</p>{% endif %}
+{% endif %}
 {% endblock %}
