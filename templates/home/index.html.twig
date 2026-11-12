@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Úvod{% endblock %}
+{% block body %}
+<h1 class="h3">Turnaje studentského klubu</h1>
+<p class="text-body-secondary">Vyřazovací turnaje jednotlivců i týmů.
+    {% if not app.user %}Pro účast se <a href="{{ path('app_register') }}">zaregistrujte</a>.{% endif %}</p>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <h2 class="h5 mt-3">Probíhající turnaje</h2>
+        {{ m.tournament_table(running) }}
+        <h2 class="h5 mt-4">Otevřené registrace</h2>
+        {{ m.tournament_table(registration) }}
+        <a href="{{ path('tournament_list') }}">Všechny turnaje</a>
+    </div>
+    <div class="col-lg-4">
+        <h2 class="h5 mt-3">Nedávno ukončené</h2>
+        <ul class="list-group">
+            {% for t in finished %}
+                <li class="list-group-item">
+                    <a href="{{ path('tournament_show', {id: t.id}) }}">{{ t.name }}</a>
+                    <div class="small text-body-secondary">{{ t.startAt|date('j. n. Y') }}{% if winners[t.id] %} · vítěz: {{ m.participant(winners[t.id]) }}{% endif %}</div>
+                </li>
+            {% else %}
+                <li class="list-group-item text-body-secondary">Zatím žádný.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}
