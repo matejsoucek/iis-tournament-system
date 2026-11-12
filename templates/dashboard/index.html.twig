@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Můj program{% endblock %}
+{% block body %}
+<h1 class="h3 mb-3">Můj program</h1>
+
+{% if pendingCount or waitingCount %}
+    <div class="alert alert-info">
+        Ve vašich turnajích čeká
+        {%- if pendingCount %} přihlášek ke schválení: {{ pendingCount }}{% endif %}
+        {%- if pendingCount and waitingCount %},{% endif %}
+        {%- if waitingCount %} zápasů bez výsledku: {{ waitingCount }}{% endif %}.
+    </div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <h2 class="h5">Nadcházející zápasy</h2>
+        <table class="table">
+            {% for match in upcoming %}
+                {% set opponent = match.participant1 and match.participant1.hasPlayer(app.user) ? match.participant2 : match.participant1 %}
+                <tr>
+                    <td>{{ match.scheduledAt ? match.scheduledAt|date }}</td>
+                    <td>proti {{ opponent ? m.participant(opponent) : 'zatím neznámému soupeři' }}</td>
+                    <td><a href="{{ path('tournament_show', {id: match.tournament.id, tab: 'bracket'}) }}">{{ match.tournament.name }}</a>, {{ bracket.matchRoundName(match)|lower }}</td>
+                </tr>
+            {% else %}
+                <tr><td class="text-body-secondary">Žádné naplánované zápasy.</td></tr>
+            {% endfor %}
+        </table>
+
+        <h2 class="h5 mt-4">Moje výsledky</h2>
+        <table class="table">
+            {% for match in played %}
+                {% set won = match.winner.hasPlayer(app.user) %}
+                <tr>
+                    <td class="{{ won ? 'text-success' : 'text-danger' }}">{{ won ? 'výhra' : 'prohra' }}</td>
+                    <td>{{ m.participant(match.participant1) }} {{ match.score1 }}:{{ match.score2 }} {{ m.participant(match.participant2) }}</td>
+                    <td><a href="{{ path('tournament_show', {id: match.tournament.id, tab: 'bracket'}) }}">{{ match.tournament.name }}</a>, {{ bracket.matchRoundName(match)|lower }}</td>
+                </tr>
+            {% else %}
+                <tr><td class="text-body-secondary">Zatím žádné odehrané zápasy.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="col-lg-5">
+        <h2 class="h5">Turnaje, které spravuji <a href="{{ path('tournament_new') }}" class="btn btn-sm btn-outline-primary ms-2">Založit</a></h2>
+        <ul class="list-group mb-4">
+            {% for t in managed %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span><a href="{{ path('tournament_show', {id: t.id}) }}">{{ t.name }}</a> {{ m.status(t.status) }}</span>
+                    <a href="{{ path('tournament_manage', {id: t.id}) }}">spravovat</a>
+                </li>
+            {% else %}
+                <li class="list-group-item text-body-secondary">Žádné.</li>
+            {% endfor %}
+        </ul>
+
+        <h2 class="h5">Turnaje, kde hraji</h2>
+        <ul class="list-group mb-4">
+            {% for t in playing %}
+                <li class="list-group-item"><a href="{{ path('tournament_show', {id: t.id}) }}">{{ t.name }}</a> {{ m.status(t.status) }}</li>
+            {% else %}
+                <li class="list-group-item text-body-secondary">Žádné. <a href="{{ path('tournament_list', {status: 'registration'}) }}">Najít turnaj</a></li>
+            {% endfor %}
+        </ul>
+
+        <h2 class="h5">Moje týmy <a href="{{ path('team_new') }}" class="btn btn-sm btn-outline-primary ms-2">Založit</a></h2>
+        <ul class="list-group">
+            {% for team in teams %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <a href="{{ path('team_show', {id: team.id}) }}">{{ team.name }}</a>
+                    {% if team.manager == app.user %}<a href="{{ path('team_edit', {id: team.id}) }}">spravovat</a>{% endif %}
+                </li>
+            {% else %}
+                <li class="list-group-item text-body-secondary">Nejste v žádném týmu.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

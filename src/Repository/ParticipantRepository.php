@@ -25,4 +25,16 @@ class ParticipantRepository extends ServiceEntityRepository
             ->setParameter('t', $tournament)->setParameter('u', $user)
             ->getQuery()->getOneOrNullResult();
     }
+
+    public function countPendingForManager(User $user): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->join('p.tournament', 't')
+            ->andWhere('t.manager = :u AND p.status = :ps AND t.status = :ts')
+            ->setParameter('u', $user)
+            ->setParameter('ps', ParticipantStatus::Pending)
+            ->setParameter('ts', TournamentStatus::Registration)
+            ->getQuery()->getSingleScalarResult();
+    }
 }
