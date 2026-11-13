@@ -116,4 +116,21 @@ class TeamController extends AbstractController
         }
         return $this->redirectToRoute('team_edit', ['id' => $team->getId()]);
     }
+
+    #[Route('/{id}/delete', name: 'team_delete', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted(TeamVoter::EDIT, 'team')]
+    public function delete(Team $team, Request $request, EntityManagerInterface $em, ParticipantRepository $participants): Response
+    {
+        if (!$this->isCsrfTokenValid('delete-team'.$team->getId(), $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($participants->count(['team' => $team]) > 0) {
+            $this->addFlash('danger', 'Tým, který je nebo byl přihlášený do turnaje, nelze smazat.');
+            return $this->redirectToRoute('team_edit', ['id' => $team->getId()]);
+        }
+        $em->remove($team);
+        $em->flush();
+        $this->addFlash('success', 'Tým byl smazán.');
+        return $this->redirectToRoute('app_dashboard');
+    }
 }
