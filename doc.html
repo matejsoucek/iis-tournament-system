@@ -51,6 +51,12 @@ a šablony Twig v <code>templates/</code>. Uživatelské rozhraní používá Bo
 <table>
 <tr><th>Případ užití</th><th>Role</th><th>Implementace (kontroler::akce &rarr; šablona)</th></tr>
 <tr><td>Přihlášení, odhlášení, registrace</td><td>všichni</td><td><code>SecurityController</code> &rarr; <code>security/*</code>; automatické odhlášení po 30 min nečinnosti <code>EventSubscriber/InactivityLogoutSubscriber</code>; blokace deaktivovaných účtů <code>Security/UserChecker</code></td></tr>
+<tr><td>Schvalování turnajů</td><td>administrátor</td><td><code>Admin\TournamentController</code> &rarr; <code>admin/tournament/list</code>; logika <code>TournamentService::approve/reject</code></td></tr>
+<tr><td>Založení turnaje (stává se správcem), zadání parametrů, úprava, smazání</td><td>registrovaný / správce turnaje</td><td><code>TournamentController::new/edit/delete</code> &rarr; <code>tournament/form</code>; oprávnění <code>TournamentVoter</code></td></tr>
+<tr><td>Registrace na turnaj jako jednotlivec, registrace svého týmu, zrušení přihlášky</td><td>registrovaný / správce týmu</td><td><code>TournamentController::register/withdraw</code>; pravidla (kapacita, uzávěrka, velikost týmu, hráč max. jednou v turnaji) <code>TournamentService</code></td></tr>
+<tr><td>Schvalování hráčů/týmů turnaje</td><td>správce turnaje</td><td><code>TournamentManageController::manage/participantStatus</code> &rarr; <code>tournament/manage</code></td></tr>
+<tr><td>Spuštění turnaje, generování harmonogramu (ruční nasazení nebo automatické rozlosování)</td><td>správce turnaje</td><td><code>TournamentManageController::draw</code>; algoritmus pavouka <code>BracketService::draw/generateSchedule</code></td></tr>
+<tr><td>Zadávání výsledků zápasů, úprava časů</td><td>správce turnaje</td><td><code>TournamentManageController::updateMatch</code>; postup vítěze, zápas o 3. místo, ukončení turnaje <code>BracketService::setResult</code></td></tr>
 </table>
 
 <h4>Pavouk</h4>
