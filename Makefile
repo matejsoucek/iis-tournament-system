@@ -25,6 +25,9 @@ db:
 test:
 	$(RUN) php bin/phpunit
 
+sql:
+	$(RUN) sh -c 'mariadb-dump -h db -u iis -piis --skip-ssl --no-tablespaces --skip-comments iis | grep -v "enable the sandbox mode" > sql/init.sql'
+
 deploy:
 	rsync -az --delete --exclude-from=.deployignore ./ $(EVA):$(APP_DIR)/
 	ssh $(EVA) 'cd $(APP_DIR) && APP_ENV=prod composer install --no-dev -o -n -q \
@@ -34,4 +37,8 @@ deploy:
 		&& mkdir -p ~/$(WWW_DIR) && rsync -a --delete public/ ~/$(WWW_DIR)/ \
 		&& chmod 700 ~/$(APP_DIR) && chmod -R o=rX,g= ~/WWW && chmod o=x ~'
 
-.PHONY: up down sh console db test deploy
+deploy-db:
+	rsync -az sql/init.sql $(EVA):$(APP_DIR)/sql/
+	ssh $(EVA) 'mariadb < $(APP_DIR)/sql/init.sql'
+
+.PHONY: up down sh console db test sql deploy deploy-db
