@@ -34,7 +34,19 @@
 </dl>
 
 <h2>Uživatelé systému pro testování</h2>
-<p>TODO</p>
+<p>Heslo každého uživatele je shodné s jeho loginem. Role správce týmu/turnaje a hráče nejsou samostatné účty &ndash; vyplývají
+z toho, co uživatel založil nebo kam je přihlášen (viz poznámky).</p>
+<table>
+<tr><th>Login</th><th>Heslo</th><th>Role</th></tr>
+<tr><td>admin</td><td>admin</td><td>Administrátor (správa uživatelů, schvalování turnajů)</td></tr>
+<tr><td>jan</td><td>jan</td><td>Registrovaný uživatel &ndash; správce turnaje &bdquo;Šipky &ndash; Velká cena klubu&ldquo; (probíhá) a týmu &bdquo;Šipkaři z koleje&ldquo;, hráč několika turnajů</td></tr>
+<tr><td>lucie</td><td>lucie</td><td>Registrovaný uživatel &ndash; správce turnaje &bdquo;Bleskový šach&ldquo; (registrace, čeká na schválení přihlášek a losování)</td></tr>
+<tr><td>ondra</td><td>ondra</td><td>Registrovaný uživatel &ndash; správce týmového turnaje &bdquo;CS2 klubová liga&ldquo; (probíhá) a týmu &bdquo;Pixel Warriors&ldquo;</td></tr>
+<tr><td>eva</td><td>eva</td><td>Registrovaný uživatel &ndash; správce týmového turnaje &bdquo;Pivní štafeta&ldquo; (registrace) a týmu &bdquo;Pivní bratrstvo&ldquo;</td></tr>
+<tr><td>tomas</td><td>tomas</td><td>Registrovaný uživatel &ndash; jeho turnaj &bdquo;FIFA 26 turnaj&ldquo; čeká na schválení administrátorem</td></tr>
+<tr><td>blokovany</td><td>blokovany</td><td>Deaktivovaný účet (přihlášení je odmítnuto)</td></tr>
+<tr><td colspan="3">Neregistrovaný uživatel aplikaci používá bez přihlášení (turnaje, týmy, hráči, statistiky, pavouk).</td></tr>
+</table>
 
 <p>(Diagram případů užití není nutné vkládat, pokud IS implementuje role a případy užití definované zadáním.)</p>
 
@@ -51,12 +63,18 @@ a šablony Twig v <code>templates/</code>. Uživatelské rozhraní používá Bo
 <table>
 <tr><th>Případ užití</th><th>Role</th><th>Implementace (kontroler::akce &rarr; šablona)</th></tr>
 <tr><td>Přihlášení, odhlášení, registrace</td><td>všichni</td><td><code>SecurityController</code> &rarr; <code>security/*</code>; automatické odhlášení po 30 min nečinnosti <code>EventSubscriber/InactivityLogoutSubscriber</code>; blokace deaktivovaných účtů <code>Security/UserChecker</code></td></tr>
+<tr><td>Správa uživatelů (vytvoření, editace, role, deaktivace, smazání)</td><td>administrátor</td><td><code>Admin\UserController</code> &rarr; <code>admin/user/*</code></td></tr>
 <tr><td>Schvalování turnajů</td><td>administrátor</td><td><code>Admin\TournamentController</code> &rarr; <code>admin/tournament/list</code>; logika <code>TournamentService::approve/reject</code></td></tr>
+<tr><td>Editace vlastního profilu, změna hesla</td><td>registrovaný</td><td><code>ProfileController::edit</code> &rarr; <code>profile/edit</code></td></tr>
+<tr><td>Založení týmu (stává se správcem), editace, logo (URL), přidávání/odebírání členů, smazání</td><td>registrovaný / správce týmu</td><td><code>TeamController::new/edit/addMember/removeMember/delete</code> &rarr; <code>team/form</code>; našeptávač <code>PlayerController::autocomplete</code>; oprávnění <code>TeamVoter</code></td></tr>
 <tr><td>Založení turnaje (stává se správcem), zadání parametrů, úprava, smazání</td><td>registrovaný / správce turnaje</td><td><code>TournamentController::new/edit/delete</code> &rarr; <code>tournament/form</code>; oprávnění <code>TournamentVoter</code></td></tr>
 <tr><td>Registrace na turnaj jako jednotlivec, registrace svého týmu, zrušení přihlášky</td><td>registrovaný / správce týmu</td><td><code>TournamentController::register/withdraw</code>; pravidla (kapacita, uzávěrka, velikost týmu, hráč max. jednou v turnaji) <code>TournamentService</code></td></tr>
 <tr><td>Schvalování hráčů/týmů turnaje</td><td>správce turnaje</td><td><code>TournamentManageController::manage/participantStatus</code> &rarr; <code>tournament/manage</code></td></tr>
 <tr><td>Spuštění turnaje, generování harmonogramu (ruční nasazení nebo automatické rozlosování)</td><td>správce turnaje</td><td><code>TournamentManageController::draw</code>; algoritmus pavouka <code>BracketService::draw/generateSchedule</code></td></tr>
 <tr><td>Zadávání výsledků zápasů, úprava časů</td><td>správce turnaje</td><td><code>TournamentManageController::updateMatch</code>; postup vítěze, zápas o 3. místo, ukončení turnaje <code>BracketService::setResult</code></td></tr>
+<tr><td>Můj program (harmonogram mých zápasů, přednostně výsledky mých zápasů, moje turnaje a týmy)</td><td>hráč</td><td><code>DashboardController</code> &rarr; <code>dashboard/index</code>; v pavouku a harmonogramu jsou zápasy přihlášeného uživatele zvýrazněny</td></tr>
+<tr><td>Procházení turnajů, pavouka, harmonogramu a výsledků</td><td>neregistrovaný</td><td><code>HomeController</code>, <code>TournamentController::list/show</code> &rarr; <code>home/index</code>, <code>tournament/list</code>, <code>tournament/show</code></td></tr>
+<tr><td>Profily a statistiky hráčů a týmů</td><td>neregistrovaný</td><td><code>PlayerController::list/show</code>, <code>TeamController::list/show</code>; výpočet statistik <code>StatsService</code></td></tr>
 </table>
 
 <h4>Pavouk</h4>
