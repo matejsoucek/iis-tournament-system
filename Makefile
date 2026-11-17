@@ -41,4 +41,9 @@ deploy-db:
 	rsync -az sql/init.sql $(EVA):$(APP_DIR)/sql/
 	ssh $(EVA) 'mariadb < $(APP_DIR)/sql/init.sql'
 
-.PHONY: up down sh console db test sql deploy deploy-db
+submit:
+	rm -f xbondao00.zip
+	zip -rq xbondao00.zip . -x 'vendor/*' 'var/*' 'public/assets/*' '.env.local*' '*.zip' '.DS_Store' 'zadani*'
+	@ls -lh xbondao00.zip
+
+.PHONY: up down sh console db test sql deploy deploy-db dist
