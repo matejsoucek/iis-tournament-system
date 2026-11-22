@@ -1,0 +1,119 @@
+// Relační schéma databáze IIS (odpovídá migraci / sql/init.sql).
+// PNG: docker run --rm -v "$PWD/docs":/d -w /d alpine sh -c 'apk add -q graphviz font-dejavu && dot -Tpng -Gdpi=110 db-schema.dot -o db-schema.png'
+digraph schema {
+    graph [rankdir=LR, splines=spline, nodesep=0.5, ranksep=1.1, fontname="DejaVu Sans", fontsize=11,
+           labelloc=b, labeljust=l,
+           label=<<br/><b>PK</b> primární klíč, <b>FK</b> cizí klíč, <b>UQ</b> unikátní (¹ ² = složený unikátní klíč), <i>kurzíva</i> = NULL povolen<br align="left"/>Konce hran: vidlička = mnoho, ‖ = právě jeden, o = nepovinné (NULL)<br align="left"/>CHECK: participant má právě jedno z user_id / team_id; tournament_match: skóre ≥ 0, score1 ≠ score2; tournament: registration_deadline ≤ start_at<br align="left"/>>];
+    node  [shape=plaintext, fontname="DejaVu Sans", fontsize=10];
+    edge  [dir=both, arrowsize=0.8, color="#555555", penwidth=1.1];
+
+    app_user [label=<
+<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+<tr><td colspan="3" bgcolor="#2f5d8a"><font color="white"><b>app_user</b></font></td></tr>
+<tr><td port="id">PK</td><td align="left">id</td><td align="left">int</td></tr>
+<tr><td>UQ</td><td align="left">username</td><td align="left">varchar(50)</td></tr>
+<tr><td>UQ</td><td align="left">email</td><td align="left">varchar(180)</td></tr>
+<tr><td></td><td align="left">password</td><td align="left">varchar(255)</td></tr>
+<tr><td></td><td align="left"><i>display_name</i></td><td align="left">varchar(100)</td></tr>
+<tr><td></td><td align="left">is_admin</td><td align="left">bool</td></tr>
+<tr><td></td><td align="left">is_active</td><td align="left">bool</td></tr>
+<tr><td></td><td align="left">created_at</td><td align="left">datetime</td></tr>
+</table>>];
+
+    team [label=<
+<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+<tr><td colspan="3" bgcolor="#2f5d8a"><font color="white"><b>team</b></font></td></tr>
+<tr><td port="id">PK</td><td align="left">id</td><td align="left">int</td></tr>
+<tr><td>UQ</td><td align="left">name</td><td align="left">varchar(100)</td></tr>
+<tr><td></td><td align="left"><i>logo_url</i></td><td align="left">varchar(255)</td></tr>
+<tr><td></td><td align="left">created_at</td><td align="left">datetime</td></tr>
+<tr><td>FK</td><td align="left">manager_id</td><td align="left" port="manager_id">int</td></tr>
+</table>>];
+
+    team_member [label=<
+<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+<tr><td colspan="3" bgcolor="#2f5d8a"><font color="white"><b>team_member</b></font></td></tr>
+<tr><td>PK, FK</td><td align="left">team_id</td><td align="left" port="team_id">int</td></tr>
+<tr><td>PK, FK</td><td align="left">user_id</td><td align="left" port="user_id">int</td></tr>
+</table>>];
+
+    tournament [label=<
+<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+<tr><td colspan="3" bgcolor="#2f5d8a"><font color="white"><b>tournament</b></font></td></tr>
+<tr><td port="id">PK</td><td align="left">id</td><td align="left">int</td></tr>
+<tr><td></td><td align="left">name</td><td align="left">varchar(100)</td></tr>
+<tr><td></td><td align="left">discipline</td><td align="left">varchar(50)</td></tr>
+<tr><td></td><td align="left"><i>description</i></td><td align="left">text</td></tr>
+<tr><td></td><td align="left">type</td><td align="left">varchar(20)</td></tr>
+<tr><td></td><td align="left">status</td><td align="left">varchar(20)</td></tr>
+<tr><td></td><td align="left">start_at</td><td align="left">datetime</td></tr>
+<tr><td></td><td align="left">registration_deadline</td><td align="left">datetime</td></tr>
+<tr><td></td><td align="left">max_participants</td><td align="left">smallint</td></tr>
+<tr><td></td><td align="left"><i>min_team_size</i></td><td align="left">smallint</td></tr>
+<tr><td></td><td align="left"><i>max_team_size</i></td><td align="left">smallint</td></tr>
+<tr><td></td><td align="left">match_duration</td><td align="left">smallint</td></tr>
+<tr><td></td><td align="left"><i>prize</i></td><td align="left">varchar(255)</td></tr>
+<tr><td></td><td align="left">third_place_match</td><td align="left">bool</td></tr>
+<tr><td></td><td align="left">created_at</td><td align="left">datetime</td></tr>
+<tr><td>FK</td><td align="left">manager_id</td><td align="left" port="manager_id">int</td></tr>
+<tr><td>FK</td><td align="left"><i>approved_by_id</i></td><td align="left" port="approved_by_id">int</td></tr>
+</table>>];
+
+    participant [label=<
+<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+<tr><td colspan="3" bgcolor="#2f5d8a"><font color="white"><b>participant</b></font></td></tr>
+<tr><td port="id">PK</td><td align="left">id</td><td align="left">int</td></tr>
+<tr><td></td><td align="left">status</td><td align="left">varchar(20)</td></tr>
+<tr><td></td><td align="left"><i>seed</i></td><td align="left">smallint</td></tr>
+<tr><td></td><td align="left">registered_at</td><td align="left">datetime</td></tr>
+<tr><td>FK, UQ¹²</td><td align="left">tournament_id</td><td align="left" port="tournament_id">int</td></tr>
+<tr><td>FK, UQ¹</td><td align="left"><i>user_id</i></td><td align="left" port="user_id">int</td></tr>
+<tr><td>FK, UQ²</td><td align="left"><i>team_id</i></td><td align="left" port="team_id">int</td></tr>
+</table>>];
+
+    participant_player [label=<
+<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+<tr><td colspan="3" bgcolor="#2f5d8a"><font color="white"><b>participant_player</b></font></td></tr>
+<tr><td port="id">PK</td><td align="left">id</td><td align="left">int</td></tr>
+<tr><td>FK</td><td align="left">participant_id</td><td align="left" port="participant_id">int</td></tr>
+<tr><td>FK, UQ</td><td align="left">tournament_id</td><td align="left" port="tournament_id">int</td></tr>
+<tr><td>FK, UQ</td><td align="left">user_id</td><td align="left" port="user_id">int</td></tr>
+</table>>];
+
+    tournament_match [label=<
+<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+<tr><td colspan="3" bgcolor="#2f5d8a"><font color="white"><b>tournament_match</b></font></td></tr>
+<tr><td port="id">PK</td><td align="left">id</td><td align="left">int</td></tr>
+<tr><td>UQ</td><td align="left">round</td><td align="left">smallint</td></tr>
+<tr><td>UQ</td><td align="left">position</td><td align="left">smallint</td></tr>
+<tr><td></td><td align="left"><i>score1</i></td><td align="left">int</td></tr>
+<tr><td></td><td align="left"><i>score2</i></td><td align="left">int</td></tr>
+<tr><td></td><td align="left"><i>scheduled_at</i></td><td align="left">datetime</td></tr>
+<tr><td></td><td align="left">bye</td><td align="left">bool</td></tr>
+<tr><td></td><td align="left">third_place</td><td align="left">bool</td></tr>
+<tr><td>FK, UQ</td><td align="left">tournament_id</td><td align="left" port="tournament_id">int</td></tr>
+<tr><td>FK</td><td align="left"><i>participant1_id</i></td><td align="left" port="participant1_id">int</td></tr>
+<tr><td>FK</td><td align="left"><i>participant2_id</i></td><td align="left" port="participant2_id">int</td></tr>
+<tr><td>FK</td><td align="left"><i>winner_id</i></td><td align="left" port="winner_id">int</td></tr>
+</table>>];
+
+    // FK (mnoho) -> odkazovaná tabulka (jeden / nejvýše jeden)
+    edge [arrowtail=crow, arrowhead=teetee];
+    tournament_match:tournament_id:e   -> tournament:id:w;
+    participant:tournament_id:e        -> tournament:id:w;
+    participant_player:tournament_id:e -> tournament:id:w;
+    participant_player:participant_id:e -> participant:id:w;
+    participant_player:user_id:e       -> app_user:id:w;
+    team:manager_id:e                  -> app_user:id:w;
+    team_member:team_id:e              -> team:id:w;
+    team_member:user_id:e              -> app_user:id:w;
+    tournament:manager_id:e            -> app_user:id:w;
+
+    edge [arrowtail=crowodot, arrowhead=teetee];
+    tournament_match:participant1_id:e -> participant:id:w;
+    tournament_match:participant2_id:e -> participant:id:w;
+    tournament_match:winner_id:e       -> participant:id:w;
+    participant:user_id:e              -> app_user:id:w;
+    participant:team_id:e              -> team:id:w;
+    tournament:approved_by_id:e        -> app_user:id:w;
+}

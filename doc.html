@@ -19,15 +19,15 @@
 	<dt>Autoři</dt>
 	<dd>Oleksandr Bondar
 	    <a href="mailto:xbondao00@stud.fit.vutbr.cz">xbondao00@stud.fit.vutbr.cz</a> -
-		TODO popis činnosti v týmu
+		vedoucí týmu; základ aplikace a Docker, databázový model (entity, migrace), přihlášení a registrace, generování pavouka, losování a postup vítězů, nasazení na server eva, dokumentace
 	</dd>
 	<dd>Mykola Bondar
 	    <a href="mailto:xbondam00@stud.fit.vutbr.cz">xbondam00@stud.fit.vutbr.cz</a> -
-		TODO popis činnosti v týmu
+		turnaje (seznam, detail, založení, úprava, vyhledávání), registrace hráčů a týmů do turnaje, správa a spuštění turnaje, zadávání výsledků a harmonogram, schvalování turnajů administrátorem
 	</dd>
 	<dd>Matěj Souček
 	    <a href="mailto:xsoucem00@stud.fit.vutbr.cz">xsoucem00@stud.fit.vutbr.cz</a> -
-		TODO popis činnosti v týmu
+		správa uživatelů administrátorem, profil uživatele, týmy a jejich členové (našeptávač), hráči a statistiky, úvodní stránka a „Můj program“, testovací data
 	</dd>
 	<dt>URL aplikace</dt>
 	<dd><a href="http://www.stud.fit.vutbr.cz/~xbondao00/IIS">http://www.stud.fit.vutbr.cz/~xbondao00/IIS</a></dd>
@@ -52,7 +52,7 @@ z toho, co uživatel založil nebo kam je přihlášen (viz poznámky).</p>
 
 <h3>Video</h3>
 
-<p>TODO odkaz na video (VUT Google Drive).</p>
+<p><a href="https://drive.google.com/file/d/1n_aWpMn8g2nXEWeM56zvUUuoYrs8MUQa/view?usp=sharing">https://drive.google.com/file/d/1n_aWpMn8g2nXEWeM56zvUUuoYrs8MUQa/view?usp=sharing</a></p>
 
 <h2>Implementace</h2>
 <p>Aplikace je postavena na frameworku Symfony 7.4 (architektura MVC). Doménová logika je ve službách
@@ -85,7 +85,10 @@ navazující zápas. Volitelně se hraje zápas o 3. místo. Harmonogram se gene
 
 <h3>Databáze</h3>
 
-<p>TODO obrázek ER schématu (<code>docs/db-schema.png</code>).</p>
+<p>Relační schéma databáze (tabulky, sloupce, primární a cizí klíče s kardinalitou vztahů). Technická tabulka
+<code>doctrine_migration_versions</code> (evidence provedených migrací) není zobrazena.
+Zdroj diagramu pro Graphviz je v <code>docs/db-schema.dot</code>.</p>
+<p><a href="docs/db-schema.png"><img src="docs/db-schema.png" alt="Relační schéma databáze" style="max-width: 100%;"/></a></p>
 <p>Konzistenci dat kromě aplikace hlídá i databáze: cizí klíče, unikátní indexy (hráč nejvýše jednou v turnaji
 &ndash; <code>participant_player(tournament_id, user_id)</code>, tým/hráč jednou v turnaji) a CHECK omezení
 (přihláška je buď hráče, nebo týmu; skóre nezáporné a bez remízy; uzávěrka registrací před začátkem turnaje).</p>
